@@ -1,0 +1,1601 @@
+[
+  {
+    "kind": "WebView",
+    "received": 6,
+    "valid": 3,
+    "firstShotValid": 3,
+    "medianMs": {
+      "firstNotice": 8.218,
+      "validNotice": 14.013,
+      "snapshot": 35.543,
+      "clickToImage": 60.633,
+      "clickToProof": 321.038
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 26.062,
+        "shots": [
+          {
+            "notice": 26.062,
+            "returned": 60.633,
+            "code": "2638",
+            "verified": 233.761
+          }
+        ],
+        "firstValidMs": 60.633
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 5.504,
+        "shots": [
+          {
+            "notice": 5.504,
+            "returned": 40.359,
+            "code": "2638",
+            "verified": 217.822
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 6.931,
+        "shots": [
+          {
+            "notice": 6.931,
+            "returned": 47.697,
+            "code": "7514",
+            "verified": 328.319
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 9.505,
+        "shots": [
+          {
+            "notice": 9.505,
+            "returned": 45.048,
+            "code": "7514",
+            "verified": 321.038
+          }
+        ],
+        "firstValidMs": 45.048
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 14.013,
+        "shots": [
+          {
+            "notice": 14.013,
+            "returned": 60.887,
+            "code": "2638",
+            "verified": 353.988
+          }
+        ],
+        "firstValidMs": 60.887
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 4.264,
+        "shots": [
+          {
+            "notice": 4.264,
+            "returned": 42.216,
+            "code": "2638",
+            "verified": 204.85
+          }
+        ],
+        "firstValidMs": null
+      }
+    ]
+  },
+  {
+    "kind": "ArkUI",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 8.116,
+      "validNotice": 8.116,
+      "snapshot": 29.752,
+      "clickToImage": 37.779,
+      "clickToProof": 236.555
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 2,
+        "trigger": 4.392,
+        "shots": [
+          {
+            "notice": 4.392,
+            "returned": 33.01,
+            "code": "2638",
+            "verified": 230.218
+          }
+        ],
+        "firstValidMs": 33.01
+      },
+      {
+        "before": "2638",
+        "notifications": 2,
+        "trigger": 4.866,
+        "shots": [
+          {
+            "notice": 4.866,
+            "returned": 33.652,
+            "code": "7514",
+            "verified": 236.526
+          }
+        ],
+        "firstValidMs": 33.652
+      },
+      {
+        "before": "7514",
+        "notifications": 2,
+        "trigger": 7.897,
+        "shots": [
+          {
+            "notice": 7.897,
+            "returned": 36.506,
+            "code": "2638",
+            "verified": 236.584
+          }
+        ],
+        "firstValidMs": 36.506
+      },
+      {
+        "before": "2638",
+        "notifications": 2,
+        "trigger": 8.335,
+        "shots": [
+          {
+            "notice": 8.335,
+            "returned": 39.053,
+            "code": "7514",
+            "verified": 229.568
+          }
+        ],
+        "firstValidMs": 39.053
+      },
+      {
+        "before": "7514",
+        "notifications": 2,
+        "trigger": 13.064,
+        "shots": [
+          {
+            "notice": 13.064,
+            "returned": 44.581,
+            "code": "2638",
+            "verified": 237.19
+          }
+        ],
+        "firstValidMs": 44.581
+      },
+      {
+        "before": "2638",
+        "notifications": 2,
+        "trigger": 11.854,
+        "shots": [
+          {
+            "notice": 11.854,
+            "returned": 42.632,
+            "code": "7514",
+            "verified": 245.061
+          }
+        ],
+        "firstValidMs": 42.632
+      }
+    ]
+  },
+  {
+    "kind": "RNImage",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 0,
+    "medianMs": {
+      "firstNotice": 7.152,
+      "validNotice": 100.857,
+      "snapshot": 28.546,
+      "clickToImage": 129.279,
+      "clickToProof": 529.317
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 4,
+        "trigger": 5.178,
+        "shots": [
+          {
+            "notice": 5.178,
+            "returned": 31.92,
+            "code": "7514",
+            "verified": 183.219
+          },
+          {
+            "notice": 38.994,
+            "returned": 67.894,
+            "code": "7514",
+            "verified": 317.545
+          },
+          {
+            "notice": 68.75,
+            "returned": 99.204,
+            "code": "7514",
+            "verified": 475.041
+          },
+          {
+            "notice": 101.014,
+            "returned": 124.786,
+            "code": "2638",
+            "verified": 651.442
+          }
+        ],
+        "firstValidMs": 124.786
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 3.989,
+        "shots": [
+          {
+            "notice": 3.989,
+            "returned": 36.599,
+            "code": "2638",
+            "verified": 180.209
+          },
+          {
+            "notice": 54.205,
+            "returned": 95.143,
+            "code": "2638",
+            "verified": 339.519
+          },
+          {
+            "notice": 97.005,
+            "returned": 125.886,
+            "code": "7514",
+            "verified": 505.629
+          }
+        ],
+        "firstValidMs": 125.886
+      },
+      {
+        "before": "7514",
+        "notifications": 3,
+        "trigger": 19.08,
+        "shots": [
+          {
+            "notice": 19.08,
+            "returned": 59.707,
+            "code": "7514",
+            "verified": 192.253
+          },
+          {
+            "notice": 68.275,
+            "returned": 108.791,
+            "code": "7514",
+            "verified": 356.806
+          },
+          {
+            "notice": 110.166,
+            "returned": 140.106,
+            "code": "2638",
+            "verified": 553.006
+          }
+        ],
+        "firstValidMs": 140.106
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 6.76,
+        "shots": [
+          {
+            "notice": 6.76,
+            "returned": 48.062,
+            "code": "2638",
+            "verified": 168.639
+          },
+          {
+            "notice": 56.745,
+            "returned": 99.623,
+            "code": "2638",
+            "verified": 311.125
+          },
+          {
+            "notice": 100.701,
+            "returned": 130.638,
+            "code": "7514",
+            "verified": 476.577
+          }
+        ],
+        "firstValidMs": 130.638
+      },
+      {
+        "before": "7514",
+        "notifications": 3,
+        "trigger": 7.544,
+        "shots": [
+          {
+            "notice": 7.544,
+            "returned": 48.596,
+            "code": "7514",
+            "verified": 172.913
+          },
+          {
+            "notice": 57.415,
+            "returned": 98.165,
+            "code": "7514",
+            "verified": 319.516
+          },
+          {
+            "notice": 99.712,
+            "returned": 127.923,
+            "code": "2638",
+            "verified": 504.975
+          }
+        ],
+        "firstValidMs": 127.923
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 8.046,
+        "shots": [
+          {
+            "notice": 8.046,
+            "returned": 50.771,
+            "code": "2638",
+            "verified": 184.822
+          },
+          {
+            "notice": 58.867,
+            "returned": 101.715,
+            "code": "2638",
+            "verified": 353.078
+          },
+          {
+            "notice": 102.705,
+            "returned": 130.636,
+            "code": "7514",
+            "verified": 589.981
+          }
+        ],
+        "firstValidMs": 130.636
+      }
+    ]
+  },
+  {
+    "kind": "RNText",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 0,
+    "medianMs": {
+      "firstNotice": 11.459,
+      "validNotice": 60.224,
+      "snapshot": 39.931,
+      "clickToImage": 104.225,
+      "clickToProof": 371.784
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 3,
+        "trigger": 7.047,
+        "shots": [
+          {
+            "notice": 7.047,
+            "returned": 39.24,
+            "code": "7514",
+            "verified": 173.009
+          },
+          {
+            "notice": 51.798,
+            "returned": 81.193,
+            "code": "2638",
+            "verified": 339.823
+          }
+        ],
+        "firstValidMs": 81.193
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 13.148,
+        "shots": [
+          {
+            "notice": 13.148,
+            "returned": 41.872,
+            "code": "2638",
+            "verified": 210.241
+          },
+          {
+            "notice": 46.397,
+            "returned": 75.83,
+            "code": "7514",
+            "verified": 374.574
+          }
+        ],
+        "firstValidMs": 75.83
+      },
+      {
+        "before": "7514",
+        "notifications": 3,
+        "trigger": 9.77,
+        "shots": [
+          {
+            "notice": 9.77,
+            "returned": 50.828,
+            "code": "7514",
+            "verified": 199.893
+          },
+          {
+            "notice": 60.725,
+            "returned": 104.722,
+            "code": "2638",
+            "verified": 368.993
+          }
+        ],
+        "firstValidMs": 104.722
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 9.506,
+        "shots": [
+          {
+            "notice": 9.506,
+            "returned": 48.417,
+            "code": "2638",
+            "verified": 194.781
+          },
+          {
+            "notice": 59.723,
+            "returned": 103.728,
+            "code": "7514",
+            "verified": 352.74
+          }
+        ],
+        "firstValidMs": 103.728
+      },
+      {
+        "before": "7514",
+        "notifications": 3,
+        "trigger": 17.688,
+        "shots": [
+          {
+            "notice": 17.688,
+            "returned": 61.22,
+            "code": "7514",
+            "verified": 250.883
+          },
+          {
+            "notice": 67.743,
+            "returned": 105.021,
+            "code": "2638",
+            "verified": 464.019
+          }
+        ],
+        "firstValidMs": 105.021
+      },
+      {
+        "before": "2638",
+        "notifications": 3,
+        "trigger": 15.968,
+        "shots": [
+          {
+            "notice": 15.968,
+            "returned": 59.914,
+            "code": "2638",
+            "verified": 249.336
+          },
+          {
+            "notice": 67.025,
+            "returned": 109.61,
+            "code": "7514",
+            "verified": 418.665
+          }
+        ],
+        "firstValidMs": 109.61
+      }
+    ]
+  },
+  {
+    "kind": "Flutter",
+    "received": 6,
+    "valid": 0,
+    "firstShotValid": 0,
+    "medianMs": {
+      "firstNotice": 10.517,
+      "validNotice": null,
+      "snapshot": null,
+      "clickToImage": null,
+      "clickToProof": null
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 2.854,
+        "shots": [
+          {
+            "notice": 2.854,
+            "returned": 27.136,
+            "code": "7514",
+            "verified": 176.581
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 17.846,
+        "shots": [
+          {
+            "notice": 17.846,
+            "returned": 59.556,
+            "code": "2638",
+            "verified": 250.092
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 14.025,
+        "shots": [
+          {
+            "notice": 14.025,
+            "returned": 56.247,
+            "code": "7514",
+            "verified": 282.214
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 14.081,
+        "shots": [
+          {
+            "notice": 14.081,
+            "returned": 53.813,
+            "code": "2638",
+            "verified": 249.388
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 5.326,
+        "shots": [
+          {
+            "notice": 5.326,
+            "returned": 48.645,
+            "code": "7514",
+            "verified": 228.053
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 7.008,
+        "shots": [
+          {
+            "notice": 7.008,
+            "returned": 50.977,
+            "code": "2638",
+            "verified": 267.395
+          }
+        ],
+        "firstValidMs": null
+      }
+    ]
+  },
+  {
+    "kind": "WebView-next",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 11.181,
+      "validNotice": 26.215,
+      "snapshot": 37.675,
+      "clickToImage": 64.182,
+      "clickToProof": 257.847
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 16.691,
+        "shots": [
+          {
+            "notice": 27.849,
+            "returned": 63.204,
+            "code": "2638",
+            "verified": 265.164
+          }
+        ],
+        "firstValidMs": 63.204
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 11.601,
+        "shots": [
+          {
+            "notice": 22.801,
+            "returned": 51.417,
+            "code": "7514",
+            "verified": 244.63
+          }
+        ],
+        "firstValidMs": 51.417
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 3.566,
+        "shots": [
+          {
+            "notice": 17.322,
+            "returned": 42.222,
+            "code": "2638",
+            "verified": 363.29
+          }
+        ],
+        "firstValidMs": 42.222
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 19.938,
+        "shots": [
+          {
+            "notice": 37.271,
+            "returned": 77.477,
+            "code": "7514",
+            "verified": 363.895
+          }
+        ],
+        "firstValidMs": 77.477
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 9.671,
+        "shots": [
+          {
+            "notice": 24.974,
+            "returned": 65.16,
+            "code": "2638",
+            "verified": 245.217
+          }
+        ],
+        "firstValidMs": 65.16
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 10.76,
+        "shots": [
+          {
+            "notice": 27.455,
+            "returned": 67.45,
+            "code": "7514",
+            "verified": 250.531
+          }
+        ],
+        "firstValidMs": 67.45
+      }
+    ]
+  },
+  {
+    "kind": "WebView-32ms",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 13.56,
+      "validNotice": 56.751,
+      "snapshot": 50.769,
+      "clickToImage": 107.091,
+      "clickToProof": 464.101
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 5.236,
+        "shots": [
+          {
+            "notice": 51.273,
+            "returned": 86.991,
+            "code": "2638",
+            "verified": 367.998
+          }
+        ],
+        "firstValidMs": 86.991
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 14.261,
+        "shots": [
+          {
+            "notice": 48.674,
+            "returned": 102.114,
+            "code": "7514",
+            "verified": 436.385
+          }
+        ],
+        "firstValidMs": 102.114
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 14.644,
+        "shots": [
+          {
+            "notice": 48.579,
+            "returned": 93.09,
+            "code": "2638",
+            "verified": 351.005
+          }
+        ],
+        "firstValidMs": 93.09
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 10.372,
+        "shots": [
+          {
+            "notice": 62.229,
+            "returned": 131.309,
+            "code": "7514",
+            "verified": 499.146
+          }
+        ],
+        "firstValidMs": 131.309
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 22.464,
+        "shots": [
+          {
+            "notice": 71.273,
+            "returned": 146.47,
+            "code": "2638",
+            "verified": 512.015
+          }
+        ],
+        "firstValidMs": 146.47
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 12.86,
+        "shots": [
+          {
+            "notice": 63.971,
+            "returned": 112.068,
+            "code": "7514",
+            "verified": 491.817
+          }
+        ],
+        "firstValidMs": 112.068
+      }
+    ]
+  },
+  {
+    "kind": "Flutter-next",
+    "received": 6,
+    "valid": 0,
+    "firstShotValid": 0,
+    "medianMs": {
+      "firstNotice": 8.784,
+      "validNotice": null,
+      "snapshot": null,
+      "clickToImage": null,
+      "clickToProof": null
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 11.563,
+        "shots": [
+          {
+            "notice": 22.899,
+            "returned": 55.888,
+            "code": "7514",
+            "verified": 222.912
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 6.926,
+        "shots": [
+          {
+            "notice": 23.124,
+            "returned": 61.699,
+            "code": "2638",
+            "verified": 269.356
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 10.177,
+        "shots": [
+          {
+            "notice": 27.342,
+            "returned": 71.426,
+            "code": "7514",
+            "verified": 318.41
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 7.392,
+        "shots": [
+          {
+            "notice": 27.061,
+            "returned": 67.509,
+            "code": "2638",
+            "verified": 279.618
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 6.512,
+        "shots": [
+          {
+            "notice": 23.783,
+            "returned": 66.128,
+            "code": "7514",
+            "verified": 273.771
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 18.373,
+        "shots": [
+          {
+            "notice": 33.51,
+            "returned": 78.228,
+            "code": "2638",
+            "verified": 357.934
+          }
+        ],
+        "firstValidMs": null
+      }
+    ]
+  },
+  {
+    "kind": "Flutter-32ms",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 10.291,
+      "validNotice": 59.185,
+      "snapshot": 32.2,
+      "clickToImage": 91.055,
+      "clickToProof": 384.035
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 5.108,
+        "shots": [
+          {
+            "notice": 49.801,
+            "returned": 75.315,
+            "code": "2638",
+            "verified": 248.941
+          }
+        ],
+        "firstValidMs": 75.315
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 13.234,
+        "shots": [
+          {
+            "notice": 58.786,
+            "returned": 89.626,
+            "code": "7514",
+            "verified": 364.227
+          }
+        ],
+        "firstValidMs": 89.626
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 10.361,
+        "shots": [
+          {
+            "notice": 55.98,
+            "returned": 89.029,
+            "code": "2638",
+            "verified": 417.065
+          }
+        ],
+        "firstValidMs": 89.029
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 10.221,
+        "shots": [
+          {
+            "notice": 61.132,
+            "returned": 92.483,
+            "code": "7514",
+            "verified": 348.847
+          }
+        ],
+        "firstValidMs": 92.483
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 7.626,
+        "shots": [
+          {
+            "notice": 59.584,
+            "returned": 112.029,
+            "code": "2638",
+            "verified": 407.414
+          }
+        ],
+        "firstValidMs": 112.029
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 16.758,
+        "shots": [
+          {
+            "notice": 66.9,
+            "returned": 129.456,
+            "code": "7514",
+            "verified": 403.843
+          }
+        ],
+        "firstValidMs": 129.456
+      }
+    ]
+  },
+  {
+    "kind": "RNImage-next",
+    "received": 6,
+    "valid": 0,
+    "firstShotValid": 0,
+    "medianMs": {
+      "firstNotice": 10.432,
+      "validNotice": null,
+      "snapshot": null,
+      "clickToImage": null,
+      "clickToProof": null
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 3.72,
+        "shots": [
+          {
+            "notice": 15.345,
+            "returned": 39.341,
+            "code": "7514",
+            "verified": 185.503
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 11.885,
+        "shots": [
+          {
+            "notice": 29.01,
+            "returned": 67.085,
+            "code": "2638",
+            "verified": 230.76
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 7.38,
+        "shots": [
+          {
+            "notice": 25.253,
+            "returned": 64.332,
+            "code": "7514",
+            "verified": 222.789
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 8.979,
+        "shots": [
+          {
+            "notice": 26.763,
+            "returned": 64.142,
+            "code": "2638",
+            "verified": 226.474
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 16.511,
+        "shots": [
+          {
+            "notice": 35.114,
+            "returned": 71.802,
+            "code": "7514",
+            "verified": 236.336
+          }
+        ],
+        "firstValidMs": null
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 19.047,
+        "shots": [
+          {
+            "notice": 37.261,
+            "returned": 74.082,
+            "code": "2638",
+            "verified": 229.381
+          }
+        ],
+        "firstValidMs": null
+      }
+    ]
+  },
+  {
+    "kind": "RNImage-32ms",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 6.155,
+      "validNotice": 51.052,
+      "snapshot": 32.443,
+      "clickToImage": 86.948,
+      "clickToProof": 247.228
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 3.255,
+        "shots": [
+          {
+            "notice": 48.415,
+            "returned": 80.076,
+            "code": "2638",
+            "verified": 237.71
+          }
+        ],
+        "firstValidMs": 80.076
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 13.304,
+        "shots": [
+          {
+            "notice": 57.098,
+            "returned": 87.154,
+            "code": "7514",
+            "verified": 252.217
+          }
+        ],
+        "firstValidMs": 87.154
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 6.259,
+        "shots": [
+          {
+            "notice": 50.852,
+            "returned": 82.686,
+            "code": "2638",
+            "verified": 253.508
+          }
+        ],
+        "firstValidMs": 82.686
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 4.468,
+        "shots": [
+          {
+            "notice": 48.862,
+            "returned": 87.193,
+            "code": "7514",
+            "verified": 244.869
+          }
+        ],
+        "firstValidMs": 87.193
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 6.05,
+        "shots": [
+          {
+            "notice": 51.253,
+            "returned": 86.743,
+            "code": "2638",
+            "verified": 249.588
+          }
+        ],
+        "firstValidMs": 86.743
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 12.515,
+        "shots": [
+          {
+            "notice": 57.638,
+            "returned": 90.69,
+            "code": "7514",
+            "verified": 243.202
+          }
+        ],
+        "firstValidMs": 90.69
+      }
+    ]
+  },
+  {
+    "kind": "RNText-next",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 10.88,
+      "validNotice": 22,
+      "snapshot": 27.41,
+      "clickToImage": 49.239,
+      "clickToProof": 214.3
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 4.045,
+        "shots": [
+          {
+            "notice": 15.64,
+            "returned": 43.246,
+            "code": "2638",
+            "verified": 219.33
+          }
+        ],
+        "firstValidMs": 43.246
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 4.333,
+        "shots": [
+          {
+            "notice": 15.602,
+            "returned": 42.815,
+            "code": "7514",
+            "verified": 199.512
+          }
+        ],
+        "firstValidMs": 42.815
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 10.608,
+        "shots": [
+          {
+            "notice": 21.573,
+            "returned": 54.424,
+            "code": "2638",
+            "verified": 213.777
+          }
+        ],
+        "firstValidMs": 54.424
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 11.151,
+        "shots": [
+          {
+            "notice": 22.427,
+            "returned": 48.664,
+            "code": "7514",
+            "verified": 203.198
+          }
+        ],
+        "firstValidMs": 48.664
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 13.751,
+        "shots": [
+          {
+            "notice": 23.983,
+            "returned": 49.815,
+            "code": "2638",
+            "verified": 219.01
+          }
+        ],
+        "firstValidMs": 49.815
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 12.986,
+        "shots": [
+          {
+            "notice": 24.532,
+            "returned": 54.39,
+            "code": "7514",
+            "verified": 214.824
+          }
+        ],
+        "firstValidMs": 54.39
+      }
+    ]
+  },
+  {
+    "kind": "RNText-32ms",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 12.194,
+      "validNotice": 56.567,
+      "snapshot": 30.851,
+      "clickToImage": 85.029,
+      "clickToProof": 255.443
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 12.597,
+        "shots": [
+          {
+            "notice": 57.619,
+            "returned": 89.655,
+            "code": "2638",
+            "verified": 262.115
+          }
+        ],
+        "firstValidMs": 89.655
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 13.423,
+        "shots": [
+          {
+            "notice": 58.347,
+            "returned": 92.25,
+            "code": "7514",
+            "verified": 251.773
+          }
+        ],
+        "firstValidMs": 92.25
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 4.603,
+        "shots": [
+          {
+            "notice": 48.338,
+            "returned": 78.003,
+            "code": "2638",
+            "verified": 248.647
+          }
+        ],
+        "firstValidMs": 78.003
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 11.844,
+        "shots": [
+          {
+            "notice": 55.514,
+            "returned": 85.05,
+            "code": "7514",
+            "verified": 259.114
+          }
+        ],
+        "firstValidMs": 85.05
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 12.544,
+        "shots": [
+          {
+            "notice": 58.223,
+            "returned": 85.009,
+            "code": "2638",
+            "verified": 268.32
+          }
+        ],
+        "firstValidMs": 85.009
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 7.031,
+        "shots": [
+          {
+            "notice": 51.512,
+            "returned": 84.836,
+            "code": "7514",
+            "verified": 240.641
+          }
+        ],
+        "firstValidMs": 84.836
+      }
+    ]
+  },
+  {
+    "kind": "ArkUI-next",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 9.931,
+      "validNotice": 25.399,
+      "snapshot": 36.639,
+      "clickToImage": 63.056,
+      "clickToProof": 279.589
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 10.247,
+        "shots": [
+          {
+            "notice": 20.093,
+            "returned": 50.521,
+            "code": "2638",
+            "verified": 281.808
+          }
+        ],
+        "firstValidMs": 50.521
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 9.615,
+        "shots": [
+          {
+            "notice": 25.441,
+            "returned": 64.657,
+            "code": "7514",
+            "verified": 277.371
+          }
+        ],
+        "firstValidMs": 64.657
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 17.715,
+        "shots": [
+          {
+            "notice": 32.756,
+            "returned": 70.647,
+            "code": "2638",
+            "verified": 286.062
+          }
+        ],
+        "firstValidMs": 70.647
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 7.012,
+        "shots": [
+          {
+            "notice": 22.296,
+            "returned": 61.843,
+            "code": "7514",
+            "verified": 287.019
+          }
+        ],
+        "firstValidMs": 61.843
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 9.405,
+        "shots": [
+          {
+            "notice": 25.357,
+            "returned": 58.116,
+            "code": "2638",
+            "verified": 276.141
+          }
+        ],
+        "firstValidMs": 58.116
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 13.172,
+        "shots": [
+          {
+            "notice": 28.883,
+            "returned": 64.269,
+            "code": "7514",
+            "verified": 244.955
+          }
+        ],
+        "firstValidMs": 64.269
+      }
+    ]
+  },
+  {
+    "kind": "ArkUI-32ms",
+    "received": 6,
+    "valid": 6,
+    "firstShotValid": 6,
+    "medianMs": {
+      "firstNotice": 10.616,
+      "validNotice": 57.923,
+      "snapshot": 43.396,
+      "clickToImage": 99.84,
+      "clickToProof": 342.371
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 9.855,
+        "shots": [
+          {
+            "notice": 53.574,
+            "returned": 85.662,
+            "code": "2638",
+            "verified": 317.407
+          }
+        ],
+        "firstValidMs": 85.662
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 18.347,
+        "shots": [
+          {
+            "notice": 68.428,
+            "returned": 115.102,
+            "code": "7514",
+            "verified": 347.092
+          }
+        ],
+        "firstValidMs": 115.102
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 13.696,
+        "shots": [
+          {
+            "notice": 63.819,
+            "returned": 107.149,
+            "code": "2638",
+            "verified": 354.242
+          }
+        ],
+        "firstValidMs": 107.149
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 8.095,
+        "shots": [
+          {
+            "notice": 58.608,
+            "returned": 97.847,
+            "code": "7514",
+            "verified": 345.564
+          }
+        ],
+        "firstValidMs": 97.847
+      },
+      {
+        "before": "7514",
+        "notifications": 1,
+        "trigger": 11.377,
+        "shots": [
+          {
+            "notice": 57.238,
+            "returned": 100.7,
+            "code": "2638",
+            "verified": 339.179
+          }
+        ],
+        "firstValidMs": 100.7
+      },
+      {
+        "before": "2638",
+        "notifications": 1,
+        "trigger": 4.961,
+        "shots": [
+          {
+            "notice": 53.54,
+            "returned": 98.979,
+            "code": "7514",
+            "verified": 321.928
+          }
+        ],
+        "firstValidMs": 98.979
+      }
+    ]
+  }
+]
