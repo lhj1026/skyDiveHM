@@ -30,18 +30,19 @@ export class DrawProbe {
     return !!n && n.isAttached() && n.isVisible()
   }
 
+  private mounted: string = ''
   private drawing = (): void => {
-    for (const row of this.run.samples) {
-      if (this.attached(row.action)) this.run.draw(row.action)
-    }
+    if (this.mounted) this.run.draw(this.mounted)
   }
 
-  changed = (): void => {
+  changed = (source: string): void => {
     if (!this.listening) return
     try {
       const i = this.run.cursor
       const edge = this.run.steps[i]
       const id = this.run.samples[i].sent < 0 ? edge.action : edge.to
+      if (source !== id) return
+      this.mounted = source
       if (!this.attached(id)) return
       this.run.observe(id, this.execute)
       if (this.run.stopped) { this.end(false, '状态不符，已停止'); return }
@@ -59,7 +60,6 @@ export class DrawProbe {
     const observer = this.ui.getUIObserver()
     this.listening = true
     observer.on('willDraw', this.drawing)
-    observer.on('didLayout', this.changed)
     this.timer = setTimeout(() => this.end(false, '未观察到结果节点'), 3000)
   }
 
@@ -77,7 +77,6 @@ export class DrawProbe {
     clearTimeout(this.timer)
     const observer = this.ui.getUIObserver()
     observer.off('willDraw', this.drawing)
-    observer.off('didLayout', this.changed)
   }
 }
 

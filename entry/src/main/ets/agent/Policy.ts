@@ -28,6 +28,38 @@ export function delay(ms: number): Promise<void> {
   return new Promise<void>((resolve) => { setTimeout(resolve, ms) })
 }
 
+// One consumer per task. Remember signals delivered during asynchronous dispatch.
+export class ChangeSignal {
+  version: number = 0
+  private closed: boolean = false
+  private wake?: (changed: boolean) => void
+
+  notify(): void {
+    if (this.closed) return
+    ++this.version
+    this.wake?.(true)
+  }
+
+  close(): void {
+    this.closed = true
+    this.wake?.(false)
+  }
+
+  after(seen: number, deadline: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const left = deadline - Date.now()
+      if (this.closed || left <= 0) { resolve(false); return }
+      if (seen !== this.version) { resolve(true); return }
+      const timer = setTimeout(() => this.wake?.(false), left)
+      this.wake = (changed: boolean): void => {
+        this.wake = undefined
+        clearTimeout(timer)
+        resolve(changed)
+      }
+    })
+  }
+}
+
 export function command(text: string): number {
   if (/停|取消|打住|不要|别动/.test(text)) return -2
   if (/海湾|海岸|第一条/.test(text)) return 0

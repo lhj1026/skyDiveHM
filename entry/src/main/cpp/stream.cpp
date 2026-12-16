@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include "frame_gate.h"
 
+napi_value VideoStat(napi_env env, napi_callback_info info);
 namespace {
 using namespace std::chrono;
 OH_AVScreenCapture *stream = nullptr;
@@ -25,6 +26,23 @@ std::mutex life;
 std::condition_variable wake;
 bool stopping = false;
 std::thread expiry;
+std::mutex sinkLock;
+napi_threadsafe_function sink = nullptr;
+long long lastNotice = 0;
+
+// A single queued signal reads the newest counters when ArkTS is ready.
+void Deliver(napi_env env, napi_value cb, void *, void *)
+{
+    if (!env || !cb) return;
+    napi_value receiver, stats = VideoStat(env, nullptr);
+    napi_get_undefined(env, &receiver);
+    napi_call_function(env, receiver, cb, 1, &stats, nullptr);
+}
+void Notify()
+{
+    std::lock_guard<std::mutex> guard(sinkLock);
+    if (sink) napi_call_threadsafe_function(sink, nullptr, napi_tsfn_nonblocking);
+}
 
 
 void State(OH_AVScreenCapture *s, OH_AVScreenCaptureStateCode code, void *)
@@ -32,10 +50,14 @@ void State(OH_AVScreenCapture *s, OH_AVScreenCaptureStateCode code, void *)
     if (s != owner) return;
     if (code == 0 || code == 9 || code == 12 || code == 14) state = 0;
     else if (code < 5 || code > 7) state = code;
+    if (state != -2) Notify();
 }
 void Error(OH_AVScreenCapture *s, int32_t code, void *)
 {
-    if (s == owner) state = -100 - std::abs(code);
+    if (s == owner) {
+        state = -100 - std::abs(code);
+        Notify();
+    }
 }
 // Sample directly on the callback thread. No video queue or pixel buffers in ArkTS.
 void Frame(OH_AVScreenCapture *s, OH_AVBuffer *buf, OH_AVScreenCaptureBufferType type, int64_t, void *)
@@ -68,11 +90,16 @@ void Frame(OH_AVScreenCapture *s, OH_AVBuffer *buf, OH_AVScreenCaptureBufferType
             }
             if (changed > 40) ++changes;
             const auto now = duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
-            if (gate.offer(now, changed, difference, high - low >= 30)) {
+            const bool selected = gate.offer(now, changed, difference, high - low >= 30);
+            if (selected) {
                 baseline = previous;
                 candidates = gate.selected;
             }
             ++frames;
+            if (selected || now - lastNotice >= 500) {
+                lastNotice = now;
+                Notify();
+            }
         }
         OH_NativeBuffer_Unmap(b);
     }
@@ -87,6 +114,11 @@ void Close()
     wake.notify_one();
     if (expiry.joinable()) expiry.join();
     owner = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(sinkLock);
+        if (sink) napi_release_threadsafe_function(sink, napi_tsfn_abort);
+        sink = nullptr;
+    }
     if (stream) {
         OH_AVScreenCapture_StopScreenCapture(stream);
         OH_AVScreenCapture_Release(stream);
@@ -97,6 +129,7 @@ void Close()
     baseline.fill(0);
     gate = FrameGate {};
     candidates = 0;
+    lastNotice = 0;
     state = -1;
 }
 napi_value Value(napi_env env, int v)
@@ -114,6 +147,17 @@ napi_value StartVideo(napi_env env, napi_callback_info info)
     state = -2;
     stream = OH_AVScreenCapture_Create();
     if (!stream) return Value(env, -3);
+    size_t argc = 1;
+    napi_value cb, name;
+    napi_valuetype type;
+    if (napi_get_cb_info(env, info, &argc, &cb, nullptr, nullptr) != napi_ok || argc != 1 ||
+        napi_typeof(env, cb, &type) != napi_ok || type != napi_function ||
+        napi_create_string_utf8(env, "SkyFrame", NAPI_AUTO_LENGTH, &name) != napi_ok ||
+        napi_create_threadsafe_function(env, cb, nullptr, name, 1, 1, nullptr, nullptr, nullptr,
+            Deliver, &sink) != napi_ok) {
+        Close();
+        return Value(env, -4);
+    }
     owner = stream;
     OH_AVScreenCaptureConfig cfg {};
     cfg.captureMode = OH_CAPTURE_HOME_SCREEN;
@@ -136,6 +180,7 @@ napi_value StartVideo(napi_env env, napi_callback_info info)
                 owner = nullptr;
                 OH_AVScreenCapture_StopScreenCapture(stream);
                 state = -1;
+                Notify();
             }
         });
         OH_AVScreenCapture_SetMaxVideoFrameRate(stream, 30);

@@ -26,7 +26,7 @@ async function scenario(type, expected, result) {
   const element = (label, clickable, scrollable) => ({
     text:label,bundleName,windowId:1,isVisible:true,isEnable:true,clickable,scrollable,isPassword:type==='password',
     async executeAction(a){ actions.push(a); if(type!=='stuck') ++view
-      e.onAccessibilityEventInfo({target:{bundleName}}) }
+      if(type!=='silent') e.onAccessibilityEventInfo({target:{bundleName}}) }
   })
   e.context = {filesDir:'app',async getRootInActiveWindow(){
     ++reads
@@ -41,17 +41,27 @@ async function scenario(type, expected, result) {
     if(type==='ambiguous') return [element('帮助',true,false),element('帮助',true,false)]
     if(type==='prior') return [element('帮助',true,false),element('使用指南',false,false)]
     if(type==='missing') return [element('目录',false,true)]
-    if(view===0 && type!=='stuck') return [element('目录',false,true)]
+    if(view===0 && type!=='stuck' && type!=='silent') return [element('目录',false,true)]
     if(view<2) return [element('帮助',true,false)]
     return [element('使用指南',false,false)]
   }}
+  let finished
+  const completion = new Promise(resolve => { finished = resolve })
+  const finish = e.finish.bind(e)
+  e.finish = (token,message) => { finish(token,message); finished() }
   e.onAccessibilityConnect()
   mode.armTask('app',bundleName,'帮助','使用指南',type==='multi'?'目录':'')
   if(type==='timeout')files.set('app/sky-task','1000:3:demo.test.notes:帮助:使用指南')
   e.onAccessibilityEventInfo({target:{bundleName:'other'}})
   e.onAccessibilityEventInfo({target:{bundleName}})
   e.onAccessibilityEventInfo({target:{bundleName}})
-  for(let i=0;i<320 && e.busy;i++) await new Promise(r=>setTimeout(r,10))
+  if (e.busy) {
+    const timer = setTimeout(()=>{throw Error(type+' did not finish')},3300)
+    await completion
+    clearTimeout(timer)
+  }
+  if (type === 'stuck' || type === 'missing') assert.equal(reads,3,'no watchdog rescan')
+  if (type === 'silent') assert.equal(reads,2,'pre-dispatch signals must not trigger proof reads')
   assert.equal(e.busy,false,type)
   assert.deepEqual(actions,expected,type)
   assert.ok(mode.readPhoneStatus('app').includes(result),type)
@@ -60,11 +70,12 @@ async function scenario(type, expected, result) {
   for (const t of ['password','ambiguous','prior','cancel','switch','timeout']) await scenario(t,[], '')
   await scenario('missing',['scroll'],'没有找到')
   await scenario('stuck',['tap'],'未识别')
+  await scenario('silent',['tap'],'未识别')
   await scenario('normal',['scroll','tap'],'已验证')
   await scenario('multi',['tap','tap'],'已验证')
   await scenario('delayed',['tap'],'已验证')
   assert.match(mode.armTask('app','demo.test.notes','帮助','使用指南','删除'),/敏感/)
-  console.log('PASS: 12 simulated cross-app scenarios')
+  console.log('PASS: 13 simulated cross-app scenarios')
 })().catch(e=>{console.error(e);process.exitCode=1})
 
 

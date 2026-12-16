@@ -38,8 +38,8 @@ assert.equal(model.predict(new Observation(0, 200, 100, false, true)), Move.Wait
 async function simulate(goal, offset, mode, height = 255) {
   let y = offset, saved = false, taps = 0, down = 0, moves = 0, cancelled = 0, swipes = 0, phase = -1
   let agent
-  const tap = () => { taps++; if (mode !== 'ignored') saved = true }
-  const scroll = dy => { y = Math.max(0, Math.min(912 - height, y + dy)); swipes++ }
+  const tap = () => { taps++; if (mode !== 'ignored') { saved = true; agent.changes.notify(); agent.changes.notify() } }
+  const scroll = dy => { y = Math.max(0, Math.min(912 - height, y + dy)); swipes++; if (!mode.startsWith("lazy")) agent.changes.notify() }
   const touch = (win, action, x, pos) => {
     if (mode === 'fallback') return 801
     if (action === 1) { down = pos; moves = 0 }
@@ -58,16 +58,12 @@ async function simulate(goal, offset, mode, height = 255) {
     getPositionToWindowWithTransform: () => ({x, y}), getMeasuredSize: () => ({width:w * 3,height:h * 3}),
     getUniqueId: () => 2, isAttached: () => true, isVisible: () => true, getChildrenCount: () => 12
   })
-  let seeks = 0, ticks = 0, visual = 0, listeners = 0
-  const observer = {on(event, cb) { listeners++; queueMicrotask(() => {
-    ticks++
-    if(mode === 'lazy-cancel') agent.stop()
-    cb()
-  }) }, off(){listeners--} }
-  const ui = { getUIObserver: () => observer, getWindowId: () => 10, vp2px: n => n * 3, px2vp: n => n / 3, getFrameNodeById(id) {
+  let seeks = 0, ticks = 0, visual = 0, reads = 0
+  const ui = { getWindowId: () => 10, vp2px: n => n * 3, px2vp: n => n / 3, getFrameNodeById(id) {
+    ++reads
     if (mode === 'no-tree') return null
     if (id === 'routes' || id === 'route-content') return node(0,0,310,height)
-    if (mode === 'missing' || (mode.startsWith('lazy') && !ticks)) return null
+    if (mode === 'no-control' || mode === 'missing' || (mode.startsWith('lazy') && !ticks)) return null
     if (mode === 'lazy' && ticks === 1) return {...node(0,0,1,1), isAttached: () => false}
     if (mode === 'lazy' && ticks === 2) return node(0,0,0,0)
     if (id === 'bookmark-' + goal) return node(222,goal*76 + 19 - y,76,38)
@@ -79,15 +75,23 @@ async function simulate(goal, offset, mode, height = 255) {
   })
   agent = new LocalAgent(ui, {scrollBy: (_, dy) => scroll(dy), scrollToIndex(index) {
     assert.equal(index,goal);seeks++;scroll(goal*76+38-height/2-y)
+    if (mode === 'lazy-cancel') queueMicrotask(() => agent.stop())
+    if (mode === 'lazy') {
+      const fire = () => { ticks++; agent.changes.notify(); if (ticks < 3) setImmediate(fire) }
+      setImmediate(fire)
+    }
+    if (mode === 'missing') setTimeout(() => agent.stop(),250)
   }}, {
     visual: async () => {visual++;return 'visual'},
-    motion: () => 0, update: p => { phase=p }, fallbackTap: tap
+    beforeTouch: async () => true,
+    inViewport: () => mode === 'no-control',
+    scrolling: () => false, update: p => { phase=p }, fallbackTap: tap
   })
-  if (['no-tree','missing','lazy-cancel'].includes(mode)) {
+  if (['no-tree','no-control','missing','lazy-cancel'].includes(mode)) {
     await agent.run(goal)
     assert.equal(taps,0)
-    assert.equal(visual,mode === 'lazy-cancel' ? 0 : 1)
-    assert.equal(seeks, mode === 'missing' ? 2 : mode === 'no-tree' ? 0 : 1)
+    assert.equal(visual,['no-tree','no-control'].includes(mode) ? 1 : 0)
+    assert.equal(seeks, ['no-tree','no-control'].includes(mode) ? 0 : 1)
   } else if (mode === 'ignored') {
     await assert.rejects(agent.run(goal), /避免重复点击/)
     assert.equal(taps, 1)
@@ -101,12 +105,48 @@ async function simulate(goal, offset, mode, height = 255) {
     assert.equal(taps, 1)
     if (goal === 11 && offset === 0) assert.ok(swipes > 0)
   }
-  assert.equal(listeners,0)
+  if (mode === 'missing') assert.equal(reads,6,'only initial and explicit scroll notification may read the tree')
   if (mode === 'lazy') assert.equal(seeks,1)
 }
+async function staticWindow() {
+  let reads = 0, frames = 0
+  const signal = new policy.ChangeSignal()
+  const win = {
+    getWindowProperties: () => ({id: 1, windowRect: {width: 540,height: 900}}),
+    isFocused: () => true, isWindowShowing: () => true,
+    snapshot: async () => {
+      reads++
+      return {getImageInfoSync: () => ({size: {width:540,height:900}}),scale: async()=>{},release: async()=>{}}
+    }
+  }
+  const {visualRoute} = load('Ocr.ets', {
+    '@kit.ArkUI': {FrameCallback:class {},window:{getLastWindow:async()=>win}},
+    '@kit.CoreVisionKit': {textRecognition:{recognizeText:async()=>({blocks:[]})}},
+    './Visual':load('Visual.ts',{}),'./Policy':policy
+  })
+  const ui = {getHostContext:()=>({}),getWindowId:()=>1,
+    postFrameCallback(cb){frames++; queueMicrotask(()=>cb.onIdle(1))}}
+  const result = assert.rejects(visualRoute(ui,'雪山环线',()=>true,signal),/未确认唯一目标/)
+  await new Promise(resolve=>setTimeout(resolve,250))
+  assert.deepEqual([reads,frames],[1,1])
+  signal.notify(); signal.notify()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual([reads,frames],[2,2])
+  signal.close()
+  await result
+}
 ;(async () => {
+  await staticWindow()
+  const sig = new policy.ChangeSignal()
+  sig.notify()
+  assert.equal(await sig.after(0,Date.now()+100), true)
+  assert.equal(await sig.after(1,Date.now()+10), false)
+  assert.equal(sig.version,1)
+  const stop = sig.after(1,Date.now()+100)
+  sig.close()
+  assert.equal(await stop,false)
   global.ScrollAlign = {CENTER: 1}
-  for (const mode of ['lazy', 'lazy-cancel', 'missing', 'no-tree']) await simulate(11,0,mode)
+  for (const mode of ['lazy', 'lazy-cancel', 'missing', 'no-tree', 'no-control']) await simulate(11,0,mode)
   await simulate(3,657,'lazy')
   for(const h of [130, 255, 440, 620]) for(const id of [3,6,11]) for(const initial of [0,912-h]) {
     await simulate(id, initial, 'native', h)
@@ -114,6 +154,6 @@ async function simulate(goal, offset, mode, height = 255) {
   }
   await simulate(11,0,'cancel')
   await simulate(6,0,'ignored')
-  console.log('PASS: policy, voice, 48 combinations, cancel, no duplicate tap, 5 lazy/missing paths, 10 OCR matches')
+  console.log('PASS: policy, voice, 48 combinations, cancel, no duplicate tap, 6 lazy/missing paths, 10 OCR matches')
 })().catch(err => {console.error(err); process.exitCode=1})
 

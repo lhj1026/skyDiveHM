@@ -12,16 +12,18 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
   private busy: boolean = false
   private last: string = ''
   private revision: number = 0
-  private wake?: () => void
+  private wake?: (changed: boolean) => void
   private signal(): void {
     this.revision++
-    this.wake?.()
+    this.wake?.(true)
   }
-  private waitForChange(seen: number, timeout: number): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (seen !== this.revision) { resolve(); return }
-      const timer = setTimeout(() => { this.wake = undefined; resolve() }, timeout)
-      this.wake = () => { clearTimeout(timer); this.wake = undefined; resolve() }
+  private waitForChange(seen: number, deadline: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const left = deadline - Date.now()
+      if (left <= 0) { resolve(false); return }
+      if (seen !== this.revision) { resolve(true); return }
+      const timer = setTimeout(() => this.wake?.(false), left)
+      this.wake = (changed: boolean) => { clearTimeout(timer); this.wake = undefined; resolve(changed) }
     })
   }
   onAccessibilityConnect(): void { this.connected = true }
@@ -71,12 +73,14 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
       n.bundleName === this.bundle && n.windowId === root.windowId)
   }
 
-  private async invoke(token: string, node: AccessibilityElement, action: AccessibilityAction): Promise<void> {
+  private async invoke(token: string, node: AccessibilityElement, action: AccessibilityAction): Promise<number> {
     const root: AccessibilityElement = await this.context.getRootInActiveWindow()
     if (!this.valid(token) || root.bundleName !== this.bundle || root.windowId !== node.windowId ||
       node.bundleName !== this.bundle || !node.isVisible || node.isEnable === false || node.checkable ||
       /Switch|Toggle|CheckBox/.test(node.componentType ?? '')) throw new Error('目标已变化')
+    const dispatched = this.revision
     await node.executeAction(action)
+    return dispatched
   }
 
   private async navigate(token: string): Promise<string> {
@@ -93,7 +97,7 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
     let sent = -1
     let started = Date.now()
     let timings = ''
-    let retry = 0
+    const expiry = Number(fields[0]) + 15000
     while (this.valid(token)) {
       const seen = this.revision
       const nodes = await this.nodes(token)
@@ -111,7 +115,6 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
           index++
           sent = -1
           lastScroll = ''
-          retry = 0
           started = Date.now()
           continue
         }
@@ -129,9 +132,9 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
             if (target.clickable && target.isEnable !== false && target.isVisible) {
               const ready = Date.now()
               sent = ready
-              await this.invoke(token, target, AccessibilityAction.CLICK)
+              const dispatched = await this.invoke(token, target, AccessibilityAction.CLICK)
               timings += ' · 就绪至返回 ' + (Date.now() - ready) + ' ms'
-              retry = 0
+              if (!await this.waitForChange(dispatched, Math.min(expiry, sent + 1800))) return '点击已发送，未识别到详情页标记'
               continue
             }
           }
@@ -141,15 +144,17 @@ export default class SkyExtension extends AccessibilityExtensionAbility {
           if (scroll && signature && signature !== lastScroll) {
             lastScroll = signature
             scrolls++
-            await this.invoke(token, scroll, AccessibilityAction.SCROLL_FORWARD)
-            retry = 0
+            const dispatched = await this.invoke(token, scroll, AccessibilityAction.SCROLL_FORWARD)
+            if (!await this.waitForChange(dispatched, Math.min(expiry, started + 2400))) return '没有找到可操作的目标'
             continue
           }
         }
         if (Date.now() - started > 2400) return '没有找到可操作的目标'
       }
-      // Events preempt the watchdog. Always rescan immediately after an action.
-      await this.waitForChange(seen, Math.min(250, 20 * Math.pow(2, Math.min(4, retry++))))
+      const deadline = Math.min(expiry, sent >= 0 ? sent + 1800 : started + 2400)
+      if (!await this.waitForChange(seen, deadline)) {
+        return sent >= 0 ? '点击已发送，未识别到详情页标记' : '没有找到可操作的目标'
+      }
     }
     return '任务已取消或过期'
   }

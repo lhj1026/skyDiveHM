@@ -1,10 +1,10 @@
 import { DrawProbe } from '../agent/DrawProbe'
-import { visualRoute } from '../agent/Ocr'
+import { Painted, visualRoute } from '../agent/Ocr'
 import { common } from '@kit.AbilityKit'
 import native from 'libskytouch.so'
 import { LocalAgent } from '../agent/LocalAgent'
 import { Voice } from '../agent/Voice'
-import { delay } from '../agent/Policy'
+import { ChangeSignal } from '../agent/Policy'
 import { SYSTEM_BUILD, armTask, selectPhoneTask, readPhoneStatus, cancelPhoneTask } from '../agent/SystemMode'
 
 const INK: string = '#143E35'
@@ -50,7 +50,16 @@ struct Index {
   private voice: Voice = new Voice()
   private agent?: LocalAgent
   private version: number = 0
-  private videoTimer: number = -1
+  private visualChanges?: ChangeSignal
+  private scrolling: boolean = false
+  private firstVisible: number = -1
+  private lastVisible: number = -1
+  private captureVersion: number = 0
+  private changed(index: number = -1): void {
+    if (!this.active || (index >= 0 && index !== GOALS[this.goal])) return
+    this.agent?.changes.notify()
+    this.visualChanges?.notify()
+  }
   private frames: number = 0
   private epoch: number = 0
   private consentPending: boolean = false
@@ -105,6 +114,9 @@ struct Index {
     this.probeStep = 0
     ++this.version
     this.agent?.stop()
+    this.agent = undefined
+    this.visualChanges?.close()
+    this.visualChanges = undefined
     if (this.active) {
       this.active = false
       this.message = '操作已停止'
@@ -125,30 +137,37 @@ struct Index {
     this.phase = 0
     this.message = '感知 · ' + PATHS[id]
     this.details = '读取路线列表与按钮位置'
-    if (!visionOnly && this.saved.includes(id)) {
+    const reset = !visionOnly && this.saved.includes(id)
+    if (reset) {
       this.saved = this.saved.filter((value: number) => value !== id)
       this.scroller.scrollTo({ xOffset: 0, yOffset: 0 })
     }
-    await delay(64)
-    if (run !== this.version) return
     const visual = async (): Promise<string> => {
       this.message = '等待画面 · 本机文字识别'
       this.details = '确认路线和同一行的收藏按钮'
-      return visualRoute(this.getUIContext(), PATHS[id], () => run === this.version && this.active && !this.phone)
+      const changes = new ChangeSignal()
+      this.visualChanges = changes
+      return visualRoute(this.getUIContext(), PATHS[id], () => run === this.version && this.active && !this.phone, changes)
     }
     const controller = new LocalAgent(this.getUIContext(), this.scroller, {
       visual: visual,
+      beforeTouch: (): Promise<boolean> => {
+        const painted = new ChangeSignal()
+        this.getUIContext().postFrameCallback(new Painted(painted))
+        return painted.after(0, Date.now() + 1500)
+      },
       update: (phase: number, msg: string, count: number) => {
         this.phase = phase
         this.message = msg
         this.details = '感知 ' + count + ' 个子节点 · 目标 ' + PATHS[id]
       },
-      motion: (): number => this.recording ? native.videoStat()[2] : 0,
+      scrolling: (): boolean => this.scrolling,
+      inViewport: (index: number): boolean => index >= this.firstVisible && index <= this.lastVisible,
       fallbackTap: (index: number) => this.save(index)
     })
     this.agent = controller
     try {
-      const result = visionOnly ? await visual() : await controller.run(id)
+      const result = visionOnly ? await visual() : await controller.run(id, reset)
       if (run !== this.version) return
       this.phase = 3
       this.message = '已验证 · ' + PATHS[id] + '已收藏'
@@ -159,7 +178,12 @@ struct Index {
       this.details = (err as Error).message
       this.phase = -1
     } finally {
-      if (run === this.version) this.active = false
+      if (run === this.version) {
+        this.active = false
+        this.visualChanges?.close()
+        this.visualChanges = undefined
+        this.agent = undefined
+      }
     }
   }
 
@@ -198,7 +222,7 @@ struct Index {
   }
 
   private stopVideo(label: string = '屏幕流'): void {
-    clearInterval(this.videoTimer)
+    ++this.captureVersion
     if (this.recording) native.stopVideo()
     this.recording = false
     this.stream = label
@@ -207,25 +231,26 @@ struct Index {
 
   private toggleVideo(): void {
     if (this.recording) { this.stopVideo(); return }
-    const code = native.startVideo()
-    if (code !== 0) { this.stream = '重试 · ' + code; return }
+    const version = ++this.captureVersion
+    this.epoch = Date.now()
+    this.frames = 0
+    const code = native.startVideo((state: number[]) => {
+      if (version !== this.captureVersion) return
+      this.consentPending = false
+      if (state[0] !== 0) { this.stopVideo('已停 · ' + state[0]); return }
+      const now = Date.now()
+      if (now - this.epoch >= 500) {
+        this.stream = Math.round((state[1] - this.frames) * 1000 / (now - this.epoch)) + ' FPS · 停止'
+        this.frames = state[1]
+        this.budget = '本机采样 ' + state[1] + ' 帧 · 候选 ' + state[3] + ' 帧 · 上传 0 帧'
+        this.epoch = now
+      } else if (this.frames === 0) this.stream = '采集中 · 停止'
+    })
+    if (code !== 0) { ++this.captureVersion; this.stream = '重试 · ' + code; return }
     this.recording = true
     this.budget = ''
     this.consentPending = true
     this.stream = '等待授权'
-    this.epoch = Date.now()
-    this.frames = 0
-    this.videoTimer = setInterval(() => {
-      const state = native.videoStat()
-      const now = Date.now()
-      if (state[0] === -2 && now - this.epoch < 15000) return
-      this.consentPending = false
-      if (state[0] !== 0) { this.stopVideo('已停 · ' + state[0]); return }
-      this.stream = Math.round((state[1] - this.frames) * 1000 / Math.max(1, now - this.epoch)) + ' FPS · 停止'
-      this.frames = state[1]
-      this.budget = '本机采样 ' + state[1] + ' 帧 · 候选 ' + state[3] + ' 帧 · 上传 0 帧'
-      this.epoch = now
-    }, 500)
   }
 
   private async navigate(label: string): Promise<void> {
@@ -284,11 +309,14 @@ struct Index {
       Button({ type: ButtonType.Capsule }) {
         if (this.saved.includes(index)) {
           Text('已收藏').id('saved-' + index).fontColor('#24572F').fontSize(13)
+            .onAppear(() => this.changed(index)).onDisAppear(() => this.changed(index))
+            .onAreaChange(() => this.changed(index))
         } else {
           Text('＋ 收藏').fontColor(INK).fontSize(13)
         }
       }
       .id('bookmark-' + index).width(76).height(38).padding(0)
+      .onAppear(() => this.changed(index)).onAreaChange(() => this.changed(index))
       .backgroundColor(this.saved.includes(index) ? LIME : '#EFF4EE')
       .onClick(() => {
         if (this.saved.includes(index)) {
@@ -340,13 +368,16 @@ struct Index {
 
     if (this.probeStep === 1) {
       Button('打开' + PATHS[GOALS[this.goal]]).id(this.probePrefix + 'route')
-        .onClick(() => this.handleProbe('route')).onAppear(() => this.probe?.changed())
+        .onClick(() => this.handleProbe('route')).onAppear(() => this.probe?.changed('route'))
+        .onAreaChange(() => this.probe?.changed('route'))
     } else if (this.probeStep === 2) {
       Button('收藏' + PATHS[GOALS[this.goal]]).id(this.probePrefix + 'save')
-        .onClick(() => this.handleProbe('save')).onAppear(() => this.probe?.changed())
+        .onClick(() => this.handleProbe('save')).onAppear(() => this.probe?.changed('save'))
+        .onAreaChange(() => this.probe?.changed('save'))
     } else if (this.probeStep === 3 && this.saved.includes(GOALS[this.goal])) {
       Text('已收藏' + PATHS[GOALS[this.goal]]).id(this.probePrefix + 'saved')
-        .onAppear(() => this.probe?.changed())
+        .onAppear(() => this.probe?.changed('saved'))
+        .onAreaChange(() => this.probe?.changed('saved'))
     }
     List({ scroller: this.scroller }) {
       LazyForEach(this.routes, (index: number) => {
@@ -356,6 +387,14 @@ struct Index {
       }, (index: number) => 'route-' + index)
     }.id('routes').width('100%').layoutWeight(1).borderRadius(18).clip(true)
     .cachedCount(1)
+    .onScrollStart(() => { this.scrolling = true })
+    .onScrollStop(() => { this.scrolling = false; this.changed() })
+    .onDisAppear(() => { this.scrolling = false; this.lastVisible = -1 })
+    .onScrollIndex((start: number, end: number) => {
+      this.firstVisible = start
+      this.lastVisible = end
+      this.changed()
+    })
     .edgeEffect(EdgeEffect.None).scrollBar(BarState.On).backgroundColor(Color.White)
 
     Column({ space: 6 }) {

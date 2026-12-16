@@ -1,9 +1,9 @@
 import { textRecognition } from '@kit.CoreVisionKit'
 import { image } from '@kit.ImageKit'
-import { window, UIContext } from '@kit.ArkUI'
+import { FrameCallback, window, UIContext } from '@kit.ArkUI'
 import { common } from '@kit.AbilityKit'
 import { Label, routeButton } from './Visual'
-import { delay } from './Policy'
+import { ChangeSignal } from './Policy'
 import native from 'libskytouch.so'
 
 export async function recognize(map: image.PixelMap): Promise<Label[]> {
@@ -28,8 +28,14 @@ export async function recognize(map: image.PixelMap): Promise<Label[]> {
   return labels
 }
 
+export class Painted extends FrameCallback {
+  private signal: ChangeSignal
+  constructor(signal: ChangeSignal) { super(); this.signal = signal }
+  onIdle(timeLeftInNano: number): void { this.signal.notify() }
+}
+
 // Only the app's own focused route demo can receive this tap.
-export async function visualRoute(ui: UIContext, name: string, live: () => boolean): Promise<string> {
+export async function visualRoute(ui: UIContext, name: string, live: () => boolean, changes: ChangeSignal): Promise<string> {
   const win = await window.getLastWindow(ui.getHostContext() as common.UIAbilityContext)
   const props = win.getWindowProperties()
   const id = props.id
@@ -49,9 +55,14 @@ export async function visualRoute(ui: UIContext, name: string, live: () => boole
     return bytes
   }
   const started = Date.now()
-  for (let seq = 0; seq < 16 && valid(); seq++) {
-    await delay(80)
+  // The start request is the first event. Only a new page signal can request another OCR pass.
+  let seen = -1
+  while (await changes.after(seen, deadline)) {
     if (!valid()) break
+    const painted = new ChangeSignal()
+    ui.postFrameCallback(new Painted(painted))
+    if (!await painted.after(0, deadline) || !valid()) break
+    seen = changes.version
     const map = await win.snapshot()
     let hit: Label | undefined = undefined
     const captured = Date.now()
@@ -62,7 +73,9 @@ export async function visualRoute(ui: UIContext, name: string, live: () => boole
       const lines = await recognize(map)
       hit = routeButton(lines, name, sent)
       console.info('SkyOCR hit=' + !!hit + ' ms=' + (Date.now() - captured) + ' sent=' + sent)
-      if (!hit || !valid() || Date.now() - captured > 1800) continue
+      if (!hit || seen !== changes.version || !valid() || Date.now() - captured > 1800) continue
+      // Proof comes from a new post-action snapshot. No further touch will be sent.
+      if (sent) return '本机 OCR · 新画面已确认收藏 · ' + (Date.now() - started) + ' ms'
       const before = await pixels(map)
       const fresh = await win.snapshot()
       try {
@@ -79,7 +92,7 @@ export async function visualRoute(ui: UIContext, name: string, live: () => boole
       await map.release()
     }
     if (!valid()) break
-    if (sent) return '本机 OCR · 新画面已确认收藏 · ' + (Date.now() - started) + ' ms'
+    if (seen !== changes.version) continue
     const x = Math.round(hit.x), y = Math.round(hit.y)
     if (x <= 0 || x >= rect.width || y <= 0 || y >= rect.height) break
     if (native.touch(id, 1, x, y) !== 0) throw new Error('视觉定位成功，窗口拒绝触摸')

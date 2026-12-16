@@ -56,7 +56,6 @@ static napi_value SameScene(napi_env env, napi_callback_info info)
     return result;
 }
 napi_value StartVideo(napi_env, napi_callback_info);
-napi_value VideoStat(napi_env, napi_callback_info);
 napi_value StopVideo(napi_env, napi_callback_info);
 void CleanupVideo(void *);
 static napi_value Init(napi_env env, napi_value exports)
@@ -65,7 +64,6 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_define_properties(env, exports, 1, &desc);
     napi_property_descriptor video[] = {
         {"startVideo", nullptr, StartVideo, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"videoStat", nullptr, VideoStat, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stopVideo", nullptr, StopVideo, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"sameScene", nullptr, SameScene, nullptr, nullptr, nullptr, napi_default, nullptr}
     };
