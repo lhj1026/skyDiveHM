@@ -2,6 +2,8 @@
 
 HarmonyOS 26.0.1 手机实验工程，提供普通应用、独立设备测试和系统扩展源码。
 
+**接手开发请先读 [中文交接文档](HANDOVER.md)**，其中包括真机时序、[FrameNode 就绪判定](HANDOVER.md#node-ready)、复现步骤和下一轮验收清单。
+
 ## 协作开发
 
 从 [GitHub](https://github.com/lhj1026/skyDiveHM) 下载 ZIP，或运行 `git clone https://github.com/lhj1026/skyDiveHM.git`。需要提交修改时，先 Fork 到自己的账号，在功能分支开发，再向上游 main 发起 Pull Request。请使用自己的调试签名，提交前检查暂存区，避免上传签名配置、密钥、设备日志和采集内容。
