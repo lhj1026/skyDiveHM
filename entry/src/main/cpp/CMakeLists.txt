@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(sky_touch)
+add_library(skytouch SHARED touch.cpp)
+target_link_libraries(skytouch PUBLIC libace_napi.z.so libnative_window_manager.so libohinput.so)
+target_sources(skytouch PRIVATE stream.cpp)
+target_link_libraries(skytouch PUBLIC libnative_avscreen_capture.so libnative_media_core.so libnative_buffer.so)

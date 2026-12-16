@@ -1,0 +1,17 @@
+{
+  "string": [
+    { "name": "mic_reason", "value": "用于在本机实时识别选路线、开始和停止指令。" },
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "SkyDive"
+    }
+  ]
+}

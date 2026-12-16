@@ -1,0 +1,10 @@
+{
+  "accessibilityAbilityTypes": ["generic"],
+  "accessibilityCapabilities": ["retrieve"],
+  "accessibilityCapabilityRationale": "用户发起单次设置导航时查找、滚动并点击指定条目",
+  "settingsAbility": "EntryAbility",
+  "isImportant": false,
+  "needHide": false,
+  "readableRules": {},
+  "accessibilityEventConfigure": []
+}
