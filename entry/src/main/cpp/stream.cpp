@@ -9,6 +9,7 @@
 #include <thread>
 #include <array>
 #include <cstdlib>
+#include "frame_gate.h"
 
 namespace {
 using namespace std::chrono;
@@ -17,6 +18,9 @@ std::atomic<OH_AVScreenCapture*> owner {nullptr};
 std::atomic<int> state {-1}, frames {0}, changes {0};
 std::mutex frameLock;
 std::array<int, 32 * 48> previous {};
+std::array<int, 32 * 48> baseline {};
+FrameGate gate;
+std::atomic<int> candidates {0};
 std::mutex life;
 std::condition_variable wake;
 bool stopping = false;
@@ -46,7 +50,7 @@ void Frame(OH_AVScreenCapture *s, OH_AVBuffer *buf, OH_AVScreenCaptureBufferType
     void *addr = nullptr;
     if (c.width > 0 && c.height > 0 && c.stride >= c.width * 4 && OH_NativeBuffer_Map(b, &addr) == 0) {
         if (addr && s == owner && state == 0) {
-            int changed = 0;
+            int changed = 0, difference = 0, low = 255, high = 0;
             for (int y = 0; y < 48; ++y) {
                 auto row = static_cast<uint8_t*>(addr) + (y * c.height / 48) * c.stride;
                 for (int x = 0; x < 32; ++x) {
@@ -54,10 +58,20 @@ void Frame(OH_AVScreenCapture *s, OH_AVBuffer *buf, OH_AVScreenCaptureBufferType
                     int lum = (p[0] + 2 * p[1] + p[2]) / 4;
                     int &last = previous[y * 32 + x];
                     changed += std::abs(lum - last) > 16;
+                    if (y >= 3 && y < 46) {
+                        difference += std::abs(lum - baseline[y * 32 + x]) > 16;
+                        if (lum < low) low = lum;
+                        if (lum > high) high = lum;
+                    }
                     last = lum;
                 }
             }
             if (changed > 40) ++changes;
+            const auto now = duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+            if (gate.offer(now, changed, difference, high - low >= 30)) {
+                baseline = previous;
+                candidates = gate.selected;
+            }
             ++frames;
         }
         OH_NativeBuffer_Unmap(b);
@@ -80,6 +94,9 @@ void Close()
     }
     std::lock_guard<std::mutex> guard(frameLock);
     previous.fill(0);
+    baseline.fill(0);
+    gate = FrameGate {};
+    candidates = 0;
     state = -1;
 }
 napi_value Value(napi_env env, int v)
@@ -129,10 +146,11 @@ napi_value VideoStat(napi_env env, napi_callback_info info)
 {
 
     napi_value a;
-    napi_create_array_with_length(env, 3, &a);
+    napi_create_array_with_length(env, 4, &a);
     napi_set_element(env, a, 0, Value(env, state));
     napi_set_element(env, a, 1, Value(env, frames));
     napi_set_element(env, a, 2, Value(env, changes));
+    napi_set_element(env, a, 3, Value(env, candidates));
     return a;
 }
 napi_value StopVideo(napi_env env, napi_callback_info) { Close(); return Value(env, 0); }

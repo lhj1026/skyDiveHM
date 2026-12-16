@@ -1,4 +1,5 @@
 import { DrawProbe } from '../agent/DrawProbe'
+import { visualRoute } from '../agent/Ocr'
 import { common } from '@kit.AbilityKit'
 import native from 'libskytouch.so'
 import { LocalAgent } from '../agent/LocalAgent'
@@ -15,6 +16,14 @@ const DISTANCES: string[] = ['2.1', '3.4', '5.8', '2.7', '4.1', '8.2', '3.6', '6
 const SCENES: Resource[] = [$r('app.media.land0'), $r('app.media.land1'), $r('app.media.land2'), $r('app.media.land3')]
 const GOALS: number[] = [3, 6, 11]
 const TASKS: string[] = ['蓝牙', '显示和亮度', '声音和振动']
+
+// Stable IDs are also indices only because this demo catalog is immutable.
+class RouteSource implements IDataSource {
+  totalCount(): number { return PATHS.length }
+  getData(index: number): number { return index }
+  registerDataChangeListener(listener: DataChangeListener): void {}
+  unregisterDataChangeListener(listener: DataChangeListener): void {}
+}
 
 @Entry
 @Component
@@ -33,9 +42,11 @@ struct Index {
   @State listening: boolean = false
   @State heard: string = ''
   @State recording: boolean = false
+  @State budget: string = ''
   @State stream: string = '屏幕流'
   @State phoneStatus: string = SYSTEM_BUILD ? '请先在系统中启用 SkyDive 辅助功能' : '当前安装包未包含系统扩展'
   private scroller: Scroller = new Scroller()
+  private routes: RouteSource = new RouteSource()
   private voice: Voice = new Voice()
   private agent?: LocalAgent
   private version: number = 0
@@ -105,7 +116,7 @@ struct Index {
     if (!this.saved.includes(index)) this.saved = this.saved.concat([index])
   }
 
-  private async start(choice: number): Promise<void> {
+  private async start(choice: number, visionOnly: boolean = false): Promise<void> {
     this.cancel()
     this.goal = choice
     const id = GOALS[choice]
@@ -114,13 +125,19 @@ struct Index {
     this.phase = 0
     this.message = '感知 · ' + PATHS[id]
     this.details = '读取路线列表与按钮位置'
-    if (this.saved.includes(id)) {
+    if (!visionOnly && this.saved.includes(id)) {
       this.saved = this.saved.filter((value: number) => value !== id)
       this.scroller.scrollTo({ xOffset: 0, yOffset: 0 })
     }
     await delay(64)
     if (run !== this.version) return
+    const visual = async (): Promise<string> => {
+      this.message = '等待画面 · 本机文字识别'
+      this.details = '确认路线和同一行的收藏按钮'
+      return visualRoute(this.getUIContext(), PATHS[id], () => run === this.version && this.active && !this.phone)
+    }
     const controller = new LocalAgent(this.getUIContext(), this.scroller, {
+      visual: visual,
       update: (phase: number, msg: string, count: number) => {
         this.phase = phase
         this.message = msg
@@ -131,8 +148,9 @@ struct Index {
     })
     this.agent = controller
     try {
-      const result = await controller.run(id)
+      const result = visionOnly ? await visual() : await controller.run(id)
       if (run !== this.version) return
+      this.phase = 3
       this.message = '已验证 · ' + PATHS[id] + '已收藏'
       this.details = result
     } catch (err) {
@@ -192,6 +210,7 @@ struct Index {
     const code = native.startVideo()
     if (code !== 0) { this.stream = '重试 · ' + code; return }
     this.recording = true
+    this.budget = ''
     this.consentPending = true
     this.stream = '等待授权'
     this.epoch = Date.now()
@@ -204,6 +223,7 @@ struct Index {
       if (state[0] !== 0) { this.stopVideo('已停 · ' + state[0]); return }
       this.stream = Math.round((state[1] - this.frames) * 1000 / Math.max(1, now - this.epoch)) + ' FPS · 停止'
       this.frames = state[1]
+      this.budget = '本机采样 ' + state[1] + ' 帧 · 候选 ' + state[3] + ' 帧 · 上传 0 帧'
       this.epoch = now
     }, 500)
   }
@@ -310,8 +330,9 @@ struct Index {
 
     Row() {
       Text('探索路线').fontSize(16).fontWeight(FontWeight.Bold).fontColor(INK)
-      Text('  12').fontSize(13).fontColor(MUTED)
       Blank()
+      Button('看图').id('vision-run').height(30).fontSize(13).padding({ left: 9, right: 9 })
+        .margin({ right: 5 }).backgroundColor('#31574C').enabled(!this.active).onClick(() => this.start(this.goal, true))
       Button('节点快跑').id('quick-run').height(30).fontSize(13).backgroundColor(INK)
         .enabled(!this.active).onClick(() => this.quickRun())
       Text('重置列表').fontColor('#307256').fontSize(14).padding(6).onClick(() => this.reset())
@@ -327,13 +348,14 @@ struct Index {
       Text('已收藏' + PATHS[GOALS[this.goal]]).id(this.probePrefix + 'saved')
         .onAppear(() => this.probe?.changed())
     }
-    Scroll(this.scroller) {
-      Column() {
-        ForEach(PATHS, (name: string, index: number) => {
+    List({ scroller: this.scroller }) {
+      LazyForEach(this.routes, (index: number) => {
+        ListItem() {
           this.route(index)
-        }, (name: string) => name)
-      }.id('route-content').width('100%')
+        }
+      }, (index: number) => 'route-' + index)
     }.id('routes').width('100%').layoutWeight(1).borderRadius(18).clip(true)
+    .cachedCount(1)
     .edgeEffect(EdgeEffect.None).scrollBar(BarState.On).backgroundColor(Color.White)
 
     Column({ space: 6 }) {
@@ -370,8 +392,11 @@ struct Index {
       Column({ space: 15 }) {
         Text('整机控制').fontSize(24).fontWeight(FontWeight.Bold).fontColor(INK)
         Text(this.phoneStatus).fontSize(15).fontColor('#397353')
-        Text('开启屏幕流后，选择共享整个屏幕。视频只在本机计算变化，最长 60 秒。可从系统录屏提示或本页停止。')
+        Text('共享屏幕后在手机本地筛选候选帧，不上传。最长 60 秒，可从系统录屏提示或本页停止。')
           .fontSize(14).lineHeight(23).fontColor(MUTED)
+        if (this.recording) {
+          Text(this.budget).fontSize(14).fontColor(INK)
+        }
         if (SYSTEM_BUILD) {
           Button(this.listening ? '关闭语音' : '语音打开设置子页').width('100%').height(40)
             .fontColor(INK).backgroundColor(LIME).onClick(() => this.toggleVoice())

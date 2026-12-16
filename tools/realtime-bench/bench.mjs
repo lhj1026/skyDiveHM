@@ -4,6 +4,8 @@ import {createInterface} from 'node:readline';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const [mode,source,n]=process.argv.slice(2), live=mode==='live', seconds=Number(n);
+const demand=process.argv[5]==='demand';
+let captured=0;
 const model='gpt-realtime-2.1', key=process.env.OPENAI_API_KEY;
 if(live && !key){console.error('Missing OPENAI_API_KEY. ChatGPT Pro does not include API billing.');process.exit(1);}
 if(!['local','live'].includes(mode)||!['mic','speech'].includes(source)||!(seconds>=3&&seconds<=30))throw Error('Use run.ps1');
@@ -23,6 +25,7 @@ function finish(error){
   const elapsed=frames.length>1?frames.at(-1).ts-frames[0].ts:0;
   const valid=actions.filter(x=>x.valid);
   const report={mode,source,model:live?model:null,error:error||null,seconds,
+    captured,selection:demand?'demand':'all',skipped:captured-frames.length,
     frames:frames.length,fps:elapsed?+((frames.length-1)*1000/elapsed).toFixed(2):0,
     frameIntervalMs:stats(frames.slice(1).map((f,i)=>f.ts-frames[i].ts)),
     captureToClientMs:stats(frames.map(f=>f.sent-f.ts)),
@@ -35,7 +38,7 @@ function finish(error){
       requestToActionMs:stats(actions.map(x=>x.requestMs)),
       validImageToActionMs:stats(valid.map(x=>x.ageMs))}:null};
   console.log(JSON.stringify(report,null,2));
-  writeFileSync(mode+'-result.json',JSON.stringify({report,frames,actions},null,2));
+  writeFileSync(mode+(demand?'-demand':'')+'-result.json',JSON.stringify({report,frames,actions},null,2));
   if(error)process.exitCode=1;
   setTimeout(()=>process.exit(process.exitCode||0),250).unref();
 }
@@ -64,11 +67,16 @@ function start(){
     }else if(parts[0]==='V'){
       const [,ts,id,cell,jpeg]=parts;
       if(now()-Number(ts)>150){dropped++;return;}
+      captured++;
+      // Keep capture and audio running. Never enqueue old pictures behind inference.
+      const ready=committed>0 && !active && now()-last>=1000;
+      if(demand && !ready)return;
       const f={ts:+ts,id,cell:+cell,sent:now(),index:frames.length};
       frames.push(f);
       send({type:'conversation.item.create',item:{id:'img_'+f.index,type:'message',role:'user',
         content:[{type:'input_image',image_url:'data:image/jpeg;base64,'+jpeg}]}});
-      if(live && committed && !active && now()-last>=1000){
+      if(!live && demand)last=now();
+      if(live && ready){
         last=now();requests++;
         active={time:last,index:f.index,audio,ack:acks.size};
         send({type:'response.create'});
@@ -77,7 +85,7 @@ function start(){
   });
   child.on('close',code=>{
     ended=true;
-    if(code!==0||frames.length<seconds*9||audio<seconds*45)return finish('Capture interrupted or below target');
+    if(code!==0||captured<seconds*9||!frames.length||audio<seconds*45)return finish('Capture interrupted or below target');
     if(!live)return finish();
     setTimeout(()=>finish(active?'Final response timed out':!actions.length?'No tool call received':null),active?8000:1000);
   });

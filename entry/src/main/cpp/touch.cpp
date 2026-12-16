@@ -38,6 +38,23 @@ static napi_value Touch(napi_env env, napi_callback_info info)
     return out;
 }
 
+static napi_value SameScene(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2, n = 0, m = 0;
+    napi_value args[2], result;
+    void *a = nullptr, *b = nullptr;
+    bool ok = napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) == napi_ok && argc == 2 &&
+        napi_get_arraybuffer_info(env, args[0], &a, &n) == napi_ok &&
+        napi_get_arraybuffer_info(env, args[1], &b, &m) == napi_ok && a && b && n && n == m;
+    const auto first = static_cast<const uint8_t *>(a);
+    const auto second = static_cast<const uint8_t *>(b);
+    for (size_t i = 0; ok && i < n; ++i) {
+        int delta = int(first[i]) - int(second[i]);
+        if (delta < -12 || delta > 12) ok = false;
+    }
+    napi_get_boolean(env, ok, &result);
+    return result;
+}
 napi_value StartVideo(napi_env, napi_callback_info);
 napi_value VideoStat(napi_env, napi_callback_info);
 napi_value StopVideo(napi_env, napi_callback_info);
@@ -49,9 +66,10 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor video[] = {
         {"startVideo", nullptr, StartVideo, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"videoStat", nullptr, VideoStat, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"stopVideo", nullptr, StopVideo, nullptr, nullptr, nullptr, napi_default, nullptr}
+        {"stopVideo", nullptr, StopVideo, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"sameScene", nullptr, SameScene, nullptr, nullptr, nullptr, napi_default, nullptr}
     };
-    napi_define_properties(env, exports, 3, video);
+    napi_define_properties(env, exports, sizeof(video) / sizeof(video[0]), video);
     napi_add_env_cleanup_hook(env, CleanupVideo, nullptr);
     return exports;
 }

@@ -12,6 +12,18 @@ function load(file, bindings) {
   return output
 }
 const policy = load('Policy.ts', {})
+const {Label,routeButton} = load('Visual.ts', {})
+const anchors = [new Label('重置列表',400,100,20), new Label('验证',410,700,22)]
+const route = new Label('雪山环线',120,240,25)
+const button = new Label('+收藏',420,255,22)
+const success = new Label('已收藏',420,255,22)
+const locate = (lines, saved=false) => routeButton(lines,'雪山环线',saved)
+assert.equal(locate([...anchors,route,button]),button)
+assert.equal(locate([...anchors,route,success],true),success)
+for (const lines of [[], [route,button], [...anchors,button], [...anchors,route,success],
+  [...anchors,route,route,button], [...anchors,route,button,success],
+  [...anchors,route,new Label('+收藏',420,400,22)],
+  [...anchors,new Label('雪山环线',120,40,22),button]]) assert.equal(locate(lines),undefined)
 const {command, Move, LocalPolicy, Observation} = policy
 const model = new LocalPolicy()
 for (let i = -300; i < 500; ++i) {
@@ -44,10 +56,20 @@ async function simulate(goal, offset, mode, height = 255) {
   }
   const node = (x, y, w, h) => ({
     getPositionToWindowWithTransform: () => ({x, y}), getMeasuredSize: () => ({width:w * 3,height:h * 3}),
-    getUniqueId: () => 2, isAttached: () => true, getChildrenCount: () => 12
+    getUniqueId: () => 2, isAttached: () => true, isVisible: () => true, getChildrenCount: () => 12
   })
-  const ui = { getWindowId: () => 10, vp2px: n => n * 3, px2vp: n => n / 3, getFrameNodeById(id) {
+  let seeks = 0, ticks = 0, visual = 0, listeners = 0
+  const observer = {on(event, cb) { listeners++; queueMicrotask(() => {
+    ticks++
+    if(mode === 'lazy-cancel') agent.stop()
+    cb()
+  }) }, off(){listeners--} }
+  const ui = { getUIObserver: () => observer, getWindowId: () => 10, vp2px: n => n * 3, px2vp: n => n / 3, getFrameNodeById(id) {
+    if (mode === 'no-tree') return null
     if (id === 'routes' || id === 'route-content') return node(0,0,310,height)
+    if (mode === 'missing' || (mode.startsWith('lazy') && !ticks)) return null
+    if (mode === 'lazy' && ticks === 1) return {...node(0,0,1,1), isAttached: () => false}
+    if (mode === 'lazy' && ticks === 2) return node(0,0,0,0)
     if (id === 'bookmark-' + goal) return node(222,goal*76 + 19 - y,76,38)
     if (id === 'saved-' + goal && saved) return node(230,0,30,12)
     return null
@@ -55,10 +77,18 @@ async function simulate(goal, offset, mode, height = 255) {
   const {LocalAgent} = load('LocalAgent.ets', {
     './Policy': {...policy,delay: async () => {}}, 'libskytouch.so': {default:{touch}}
   })
-  agent = new LocalAgent(ui, {scrollBy: (_, dy) => scroll(dy)}, {
+  agent = new LocalAgent(ui, {scrollBy: (_, dy) => scroll(dy), scrollToIndex(index) {
+    assert.equal(index,goal);seeks++;scroll(goal*76+38-height/2-y)
+  }}, {
+    visual: async () => {visual++;return 'visual'},
     motion: () => 0, update: p => { phase=p }, fallbackTap: tap
   })
-  if (mode === 'ignored') {
+  if (['no-tree','missing','lazy-cancel'].includes(mode)) {
+    await agent.run(goal)
+    assert.equal(taps,0)
+    assert.equal(visual,mode === 'lazy-cancel' ? 0 : 1)
+    assert.equal(seeks, mode === 'missing' ? 2 : mode === 'no-tree' ? 0 : 1)
+  } else if (mode === 'ignored') {
     await assert.rejects(agent.run(goal), /避免重复点击/)
     assert.equal(taps, 1)
   } else if (mode === 'cancel') {
@@ -71,14 +101,19 @@ async function simulate(goal, offset, mode, height = 255) {
     assert.equal(taps, 1)
     if (goal === 11 && offset === 0) assert.ok(swipes > 0)
   }
+  assert.equal(listeners,0)
+  if (mode === 'lazy') assert.equal(seeks,1)
 }
 ;(async () => {
+  global.ScrollAlign = {CENTER: 1}
+  for (const mode of ['lazy', 'lazy-cancel', 'missing', 'no-tree']) await simulate(11,0,mode)
+  await simulate(3,657,'lazy')
   for(const h of [130, 255, 440, 620]) for(const id of [3,6,11]) for(const initial of [0,912-h]) {
     await simulate(id, initial, 'native', h)
     await simulate(id, initial, 'fallback', h)
   }
   await simulate(11,0,'cancel')
   await simulate(6,0,'ignored')
-  console.log('PASS: policy boundaries, voice, 48 viewport/route/transport cases, cancel, no duplicate tap')
+  console.log('PASS: policy, voice, 48 combinations, cancel, no duplicate tap, 5 lazy/missing paths, 10 OCR matches')
 })().catch(err => {console.error(err); process.exitCode=1})
 
