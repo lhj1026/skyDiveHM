@@ -1,0 +1,13 @@
+{
+  "name": "sky-lab",
+  "private": true,
+  "dependencies": {
+    "@babel/core": "7.29.20",
+    "@react-native-oh/react-native-harmony": "0.86.2",
+    "@react-native/babel-preset": "0.86.3",
+    "@react-native/metro-config": "0.86.3",
+    "metro": "0.84.3",
+    "react": "19.2.3",
+    "react-native": "0.86.3"
+  }
+}

@@ -2,6 +2,8 @@
 
 HarmonyOS 26.0.1 手机实验工程，提供普通应用、独立设备测试和系统扩展源码。
 
+首页的「截屏实验」可比较 ArkUI 和 WebView。[ARM64 实验版与真机数据](tools/surface-lab/README.md) 还包含 Flutter 和 React Native 的图片与文本对照。
+
 **接手开发请先读 [中文交接文档](HANDOVER.md)**，其中包括真机时序、[FrameNode 就绪判定](HANDOVER.md#node-ready)、复现步骤和下一轮验收清单。
 
 ## 协作开发

@@ -1,0 +1,13 @@
+name: sky_card
+publish_to: none
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  module:
+    androidX: true
+    androidPackage: com.example.sky_card
+    iosBundleIdentifier: com.example.skyCard
+    ohosBundleName: com.example.sky_card

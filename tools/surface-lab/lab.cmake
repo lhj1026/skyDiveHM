@@ -1,0 +1,5 @@
+set(RNOH_APP_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+set(RNOH_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../oh_modules/@rnoh/react-native-openharmony/include")
+include("${RNOH_CPP_DIR}/react-native-harmony.cmake")
+add_library(rnoh_app SHARED "${RNOH_CPP_DIR}/RNOHAppNapiBridge.cpp" "${CMAKE_CURRENT_LIST_DIR}/Provider.cpp")
+target_link_libraries(rnoh_app PUBLIC rnoh libace_napi.z.so librawfile.z.so libhilog_ndk.z.so)
