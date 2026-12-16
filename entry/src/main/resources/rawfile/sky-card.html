@@ -4,5 +4,30 @@
 body{margin:0;height:100vh;background:#143e35;color:#fff;font:14px sans-serif;display:grid;place-content:center;text-align:center}
 strong{font-size:18px;color:#c4f589}button{background:transparent;color:white;border:0;font:bold 52px sans-serif;padding:12px}
 </style></head><body><strong>WebView</strong>
-<button id="sky-inner" onclick="this.textContent=this.textContent==='7514'?'2638':'7514'">7514</button>
-<span>Tap code to change</span></body></html>
+<button id="sky-inner">7514</button>
+<span>Tap code to change</span>
+<canvas width="640" height="320" style="position:absolute;width:84%;left:8%;top:3%;height:24%"></canvas>
+<script>
+const target = document.querySelector('button')
+const context = document.querySelector('canvas').getContext('2d')
+let revision = 0
+target.onclick = async () => {
+  if (target.disabled) return
+  const next = target.textContent === '7514' ? '2638' : '7514'
+  target.disabled = true
+  target.textContent = '···'
+  const version = ++revision
+  // Vary the actual rendering workload. Only completion of the final tile publishes the result.
+  const rows = [3, 12, 5, 24, 8, 36][(version - 1) % 6]
+  context.clearRect(0, 0, 640, 320)
+  for (let row = 0; row < rows; row++) {
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    for (let col = 0; col < 8; col++) {
+      context.fillStyle = 'hsl(' + (version * 41 + col * 4 + row) + ',55%,60%)'
+      context.fillRect(col * 80, row * 320 / rows, 74, 300 / rows)
+    }
+  }
+  target.textContent = next
+  target.disabled = false
+}
+</script></body></html>

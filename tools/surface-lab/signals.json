@@ -1,0 +1,290 @@
+[
+  {
+    "page": "WebView",
+    "hits": 6,
+    "median": {
+      "firstMs": 37.023,
+      "noticeMs": 206.587,
+      "imageMs": 255.356,
+      "proofMs": 599.946
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 2,
+        "checks": 2,
+        "firstMs": 58.285,
+        "noticeMs": 92.444,
+        "imageMs": 118.131,
+        "proofMs": 435.906
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 4,
+        "checks": 3,
+        "firstMs": 30.91,
+        "noticeMs": 238.207,
+        "imageMs": 274.417,
+        "proofMs": 577.158
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 2,
+        "checks": 2,
+        "firstMs": 32.832,
+        "noticeMs": 137.807,
+        "imageMs": 171.779,
+        "proofMs": 617.117
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 5,
+        "checks": 3,
+        "firstMs": 43.228,
+        "noticeMs": 456.744,
+        "imageMs": 491.477,
+        "proofMs": 733.593
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 3,
+        "checks": 2,
+        "firstMs": 29.753,
+        "noticeMs": 174.966,
+        "imageMs": 236.296,
+        "proofMs": 582.774
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 5,
+        "checks": 3,
+        "firstMs": 41.215,
+        "noticeMs": 667.252,
+        "imageMs": 723.97,
+        "proofMs": 1105.955
+      }
+    ]
+  },
+  {
+    "page": "Flutter",
+    "hits": 6,
+    "median": {
+      "firstMs": 68.885,
+      "noticeMs": 68.885,
+      "imageMs": 110.395,
+      "proofMs": 296.102
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 70.626,
+        "noticeMs": 70.626,
+        "imageMs": 113.16,
+        "proofMs": 261.567
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 67.143,
+        "noticeMs": 67.143,
+        "imageMs": 111.097,
+        "proofMs": 290.33
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 64.929,
+        "noticeMs": 64.929,
+        "imageMs": 119.396,
+        "proofMs": 289.292
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 77.082,
+        "noticeMs": 77.082,
+        "imageMs": 109.016,
+        "proofMs": 301.875
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 63.426,
+        "noticeMs": 63.426,
+        "imageMs": 93.059,
+        "proofMs": 345.035
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 78.836,
+        "noticeMs": 78.836,
+        "imageMs": 109.694,
+        "proofMs": 305.882
+      }
+    ]
+  },
+  {
+    "page": "RNImage",
+    "hits": 6,
+    "median": {
+      "firstMs": 67.774,
+      "noticeMs": 67.774,
+      "imageMs": 93.306,
+      "proofMs": 235.779
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 79.574,
+        "noticeMs": 79.574,
+        "imageMs": 109.396,
+        "proofMs": 249.518
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 70.627,
+        "noticeMs": 70.627,
+        "imageMs": 96.68,
+        "proofMs": 232.227
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 65.993,
+        "noticeMs": 65.993,
+        "imageMs": 93.76,
+        "proofMs": 238.521
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 65.041,
+        "noticeMs": 65.041,
+        "imageMs": 92.774,
+        "proofMs": 215.436
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 67.05,
+        "noticeMs": 67.05,
+        "imageMs": 92.852,
+        "proofMs": 234.952
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 68.498,
+        "noticeMs": 68.498,
+        "imageMs": 90.747,
+        "proofMs": 236.606
+      }
+    ]
+  },
+  {
+    "page": "ArkUI",
+    "hits": 6,
+    "median": {
+      "firstMs": 32.623,
+      "noticeMs": 32.623,
+      "imageMs": 58.502,
+      "proofMs": 242.666
+    },
+    "rows": [
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 25.7,
+        "noticeMs": 25.7,
+        "imageMs": 53.705,
+        "proofMs": 242.85
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 30.419,
+        "noticeMs": 30.419,
+        "imageMs": 56.87,
+        "proofMs": 236.457
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 31.397,
+        "noticeMs": 31.397,
+        "imageMs": 57.419,
+        "proofMs": 241.212
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 36.82,
+        "noticeMs": 36.82,
+        "imageMs": 63.449,
+        "proofMs": 242.483
+      },
+      {
+        "before": "7514",
+        "after": "2638",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 33.848,
+        "noticeMs": 33.848,
+        "imageMs": 59.586,
+        "proofMs": 247.153
+      },
+      {
+        "before": "2638",
+        "after": "7514",
+        "events": 1,
+        "checks": 1,
+        "firstMs": 35.281,
+        "noticeMs": 35.281,
+        "imageMs": 66.038,
+        "proofMs": 248.45
+      }
+    ]
+  }
+]

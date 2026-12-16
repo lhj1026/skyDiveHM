@@ -29,6 +29,27 @@ std::thread expiry;
 std::mutex sinkLock;
 napi_threadsafe_function sink = nullptr;
 long long lastNotice = 0;
+bool labMode = false;
+std::array<uint8_t, 96 * 96> region {};
+
+// Only emit a change signal. Raw capture pixels never leave this callback.
+bool RegionChanged(const uint8_t *data, const OH_NativeBuffer_Config &c)
+{
+    std::array<uint8_t, 96 * 96> sample;
+    int changed = 0;
+    for (int y = 0; y < 96; ++y) {
+        const auto *row = data + ((y + 96) * c.height / 288) * c.stride;
+        for (int x = 0; x < 96; ++x) {
+            const auto *p = row + ((x + 48) * c.width / 192) * 4;
+            const int n = 96 * y + x;
+            sample[n] = (p[0] + 2 * p[1] + p[2]) / 4;
+            changed += std::abs(int(sample[n]) - region[n]) > 16;
+        }
+    }
+    if (changed < 4 && frames != 0) return false;
+    region = sample;
+    return true;
+}
 
 // A single queued signal reads the newest counters when ArkTS is ready.
 void Deliver(napi_env env, napi_value cb, void *, void *)
@@ -71,7 +92,14 @@ void Frame(OH_AVScreenCapture *s, OH_AVBuffer *buf, OH_AVScreenCaptureBufferType
     OH_NativeBuffer_GetConfig(b, &c);
     void *addr = nullptr;
     if (c.width > 0 && c.height > 0 && c.stride >= c.width * 4 && OH_NativeBuffer_Map(b, &addr) == 0) {
-        if (addr && s == owner && state == 0) {
+        if (addr && s == owner && state == 0 && labMode) {
+            const bool fresh = RegionChanged(static_cast<const uint8_t *>(addr), c);
+            ++frames;
+            if (fresh) {
+                ++changes;
+                Notify();
+            }
+        } else if (addr && s == owner && state == 0) {
             int changed = 0, difference = 0, low = 255, high = 0;
             for (int y = 0; y < 48; ++y) {
                 auto row = static_cast<uint8_t*>(addr) + (y * c.height / 48) * c.stride;
@@ -126,6 +154,7 @@ void Close()
     }
     std::lock_guard<std::mutex> guard(frameLock);
     previous.fill(0);
+    region.fill(0);
     baseline.fill(0);
     gate = FrameGate {};
     candidates = 0;
@@ -147,13 +176,15 @@ napi_value StartVideo(napi_env env, napi_callback_info info)
     state = -2;
     stream = OH_AVScreenCapture_Create();
     if (!stream) return Value(env, -3);
-    size_t argc = 1;
-    napi_value cb, name;
+    size_t argc = 2;
+    napi_value args[2], name;
     napi_valuetype type;
-    if (napi_get_cb_info(env, info, &argc, &cb, nullptr, nullptr) != napi_ok || argc != 1 ||
-        napi_typeof(env, cb, &type) != napi_ok || type != napi_function ||
+    labMode = false;
+    if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc < 1 ||
+        (argc == 2 && napi_get_value_bool(env, args[1], &labMode) != napi_ok) ||
+        napi_typeof(env, args[0], &type) != napi_ok || type != napi_function ||
         napi_create_string_utf8(env, "SkyFrame", NAPI_AUTO_LENGTH, &name) != napi_ok ||
-        napi_create_threadsafe_function(env, cb, nullptr, name, 1, 1, nullptr, nullptr, nullptr,
+        napi_create_threadsafe_function(env, args[0], nullptr, name, 1, 1, nullptr, nullptr, nullptr,
             Deliver, &sink) != napi_ok) {
         Close();
         return Value(env, -4);

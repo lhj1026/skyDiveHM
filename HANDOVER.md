@@ -131,7 +131,7 @@ Windows 独立测试窗口每 100 ms 更新随机标号和目标，向 GPT-Realt
 
 ### Flutter、React Native、WebView 怎么接
 
-[点击到首张有效新画面](tools/surface-lab/README.md#点击到首张有效新画面) 包含 90 次事件驱动真机测试。宿主重绘通知可能早于嵌入内容更新，尤其要检查 Flutter 和 RN 图片的旧帧。实际执行时需等待目标内容核验通过。
+[点击到首张有效新画面](tools/surface-lab/README.md#点击到首张有效新画面) 包含 24 次系统录屏变化通知测试与旧版 90 次重绘对照。固定等待方案已移除。画面变化只触发取图，继续执行需要确认具体目标。当前示例以测试数字切换为条件，接入业务时需要替换为目标控件、文字或状态匹配。
 
 已在 Mate XTs 上验证自有窗口中 Flutter、React Native 和 WebView 的节点可见性与截屏识别，详见[截屏实验与逐次数据](tools/surface-lab/README.md)。下表是面向合作应用的接入建议，跨应用桥接仍需验证。宿主节点存在不能证明内部控件可操作。
 

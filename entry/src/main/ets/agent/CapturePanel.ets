@@ -1,4 +1,4 @@
-import { window, FrameCallback, UIContext } from '@kit.ArkUI'
+import { window } from '@kit.ArkUI'
 import { common } from '@kit.AbilityKit'
 import { systemDateTime } from '@kit.BasicServicesKit'
 import { recognize } from './Ocr'
@@ -39,66 +39,140 @@ class Shot {
   }
 }
 
-class OnceAfterFrame extends FrameCallback {
-  private action: () => void
-  constructor(action: () => void) { super(); this.action = action }
-  onIdle(timeLeftInNano: number): void { this.action() }
+class BufferEvents {
+  listener?: () => void
+  emit(): void { this.listener?.() }
+
+  private started: boolean = false
+  private cancel?: () => void
+  private stopped: boolean = false
+  stop(): void {
+    this.stopped = true
+    this.cancel?.()
+    this.emit()
+    if (this.started) native.stopVideo()
+    this.started = false
+  }
+  get ended(): boolean { return this.stopped }
+
+  async open(win: window.Window): Promise<void> {
+    let received = 0
+    let opened = false
+    let ready: () => void = () => {}
+    const access = new Promise<void>((resolve, reject) => {
+      ready = () => {
+        if (received && win.isFocused()) { opened = true; resolve() }
+      }
+      this.cancel = () => reject(new Error('录屏未授权或已结束'))
+    })
+    const focus = (event: window.WindowEventType): void => {
+      if (event === window.WindowEventType.WINDOW_ACTIVE) ready()
+      if (opened && event === window.WindowEventType.WINDOW_INACTIVE) this.stop()
+    }
+    win.on('windowEvent', focus)
+    const deadline = setTimeout(() => this.stop(), 45000)
+    try {
+      const rc = native.startVideo((state: number[]) => {
+        if (this.stopped) return
+        if (state[0] !== 0) { this.stop(); return }
+        if (received === state[2]) return
+        received = state[2]
+        if (!opened) ready()
+        else this.emit()
+      }, true)
+      this.started = rc === 0
+      if (rc !== 0) throw new Error('启动录屏失败 ' + rc)
+      await access
+    } finally {
+      clearTimeout(deadline)
+      win.off('windowEvent', focus)
+      this.cancel = undefined
+    }
+  }
 }
 
-// Only real redraw notifications can schedule captures. Serialize OCR, not snapshots.
+class Candidate {
+  map: image.PixelMap
+  notice: number
+  returned: number
+  constructor(map: image.PixelMap, notice: number, returned: number) {
+    this.map = map
+    this.notice = notice
+    this.returned = returned
+  }
+}
+
+// A notification can launch a snapshot while OCR is busy. Never build an OCR backlog.
 async function transition(win: window.Window, before: Label, valid: () => boolean,
-  kind: string, index: number, ui: UIContext, delay: number): Promise<Shot | undefined> {
+  kind: string, index: number, source: BufferEvents): Promise<Shot | undefined> {
   const id = win.getWindowProperties().id
   const target = before.text === '7514' ? '2638' : '7514'
-  const shots: Shot[] = []
   let origin = 0
   let closed = false
-  let count = 0
-  let trigger = -1
+  let busy = false
+  let pending = -1
+  let first = -1
+  let changes = 0
+  let inspected = 0
   let winner: Shot | undefined = undefined
-  let work: Promise<void> = Promise.resolve()
   let finish: () => void = () => {}
   const done = new Promise<void>(resolve => { finish = () => { closed = true; resolve() } })
-  const capture = async (notice: number, previous: Promise<void>): Promise<void> => {
-    let map: image.PixelMap | undefined = undefined
-    let returned = -1
+  let waiting: Candidate | undefined = undefined
+  let checking = false
+  const verify = async (item: Candidate): Promise<void> => {
+    checking = true
     try {
-      map = await win.snapshot()
-      returned = ms() - origin
-      await previous
-      if (!valid() || (winner && returned >= winner.returned)) return
-      const result = await codeIn(map)
-      const shot = new Shot(notice, returned, result.text, ms() - origin)
-      shots.push(shot)
-      if (result.text === target && valid()) {
-        winner = shot
+      const result = await codeIn(item.map)
+      inspected++
+      if (!closed && valid() && result.text === target) {
+        winner = new Shot(item.notice, item.returned, result.text, ms() - origin)
         finish()
       }
-    } catch (_) {
-      await previous
-      shots.push(new Shot(notice, returned, 'error', ms() - origin))
-    } finally {
-      if (map) await map.release()
+    } catch (_) { finish() }
+    finally {
+      await item.map.release()
+      checking = false
+      if (waiting && !closed && valid()) {
+        const latest = waiting
+        waiting = undefined
+        verify(latest)
+      }
     }
   }
-  const redraw = (frame: window.FrameMetrics): void => {
-    const now = ms()
-    if (closed || !origin || count >= 6 || !valid() || (delay >= 0 && count > 0)) return
-    count++
-    if (trigger < 0) trigger = now - origin
-    if (delay < 0) {
-      work = capture(now - origin, work)
-      return
+  const capture = async (notice: number): Promise<void> => {
+    busy = true
+    try {
+      const map = await win.snapshot()
+      const item = new Candidate(map, notice, ms() - origin)
+      if (closed || !valid()) {
+        await map.release()
+      } else if (checking) {
+        const old = waiting
+        waiting = item
+        if (old) await old.map.release()
+      } else {
+        verify(item)
+      }
+    } catch (_) { finish() }
+    finally {
+      busy = false
+      if (!closed && pending >= 0 && valid()) {
+        const next = pending
+        pending = -1
+        capture(next)
+      }
     }
-    // One frame callback per click, never chain another callback on a miss.
-    const once = new OnceAfterFrame(() => {
-      if (!closed && valid()) work = capture(ms() - origin, work)
-    })
-    if (delay === 0) ui.postFrameCallback(once)
-    else ui.postDelayedFrameCallback(once, delay)
   }
-  win.on('frameMetricsMeasured', redraw)
-  const limit = setTimeout(finish, 1200)
+  source.listener = () => {
+    if (closed || !origin) return
+    if (!valid()) { finish(); return }
+    const at = ms() - origin
+    if (first < 0) first = at
+    ++changes
+    if (busy) pending = at
+    else capture(at)
+  }
+  const deadline = setTimeout(finish, 8000)
   try {
     origin = ms()
     if (native.touch(id, 1, before.x, before.y) !== 0) throw new Error('按下失败')
@@ -109,13 +183,16 @@ async function transition(win: window.Window, before: Label, valid: () => boolea
     await done
   } finally {
     closed = true
-    clearTimeout(limit)
-    win.off('frameMetricsMeasured', redraw)
-    await work
+    clearTimeout(deadline)
+    source.listener = undefined
+    const unused = waiting as Candidate | undefined
+    waiting = undefined
+    if (unused) await unused.map.release()
   }
   if (!valid()) throw new Error('窗口已变化')
-  const details = shots.map(s => [s.notice.toFixed(3),s.returned.toFixed(3),s.code,s.verified.toFixed(3)].join('/'))
-  console.info('SkyTransition ' + [kind,index,before.text,count,details.join('|') || 'none',delay,trigger.toFixed(3)].join(','))
+  const shot = winner as Shot | undefined
+  console.info('SkySignal ' + [kind,index,before.text,changes,inspected,first.toFixed(3),
+    shot?.notice.toFixed(3),shot?.returned.toFixed(3),shot?.verified.toFixed(3),shot?.code || 'miss'].join(','))
   return winner
 }
 
@@ -125,20 +202,32 @@ export struct CapturePanel {
   @State running: boolean = false
   @State message: string = '确认上方数字可见后开始。可点击数字切换。'
   private version: number = 0
-  aboutToDisappear(): void { ++this.version }
+  private stream?: BufferEvents
+  aboutToDisappear(): void { ++this.version; this.stream?.stop() }
 
-  private async events(delay: number): Promise<void> {
+  private async events(): Promise<void> {
     if (this.running) return
     const run = ++this.version
     const ui = this.getUIContext()
     const kind = this.kind
     this.running = true
-    this.message = '自动点击数字 6 次 · 请勿触屏'
+    this.message = '请授权屏幕采集 · 仅本机检测变化'
+    const stream = new BufferEvents()
+    this.stream = stream
+    const lost = (event: window.WindowEventType): void => {
+      if (event === window.WindowEventType.WINDOW_INACTIVE) stream.stop()
+    }
+    let watched: window.Window | undefined = undefined
     try {
       const win = await window.getLastWindow(ui.getHostContext() as common.UIAbilityContext)
+      if (run !== this.version || !win.isFocused()) throw new Error('窗口已变化')
+      await stream.open(win)
+      win.on('windowEvent', lost)
+      watched = win
+      this.message = '自动点击数字 6 次 · 请勿触屏'
       const rect = win.getWindowProperties().windowRect
       const active = (): boolean => {
-        if (run !== this.version || this.kind !== kind || !win.isFocused()) return false
+        if (stream.ended || run !== this.version || this.kind !== kind || !win.isFocused()) return false
         const p = win.getWindowProperties()
         return p.id === ui.getWindowId() && p.windowRect.width === rect.width && p.windowRect.height === rect.height
       }
@@ -156,16 +245,20 @@ export struct CapturePanel {
         const x = before.x - ui.vp2px(pos.x), y = before.y - ui.vp2px(pos.y)
         const size = card.getMeasuredSize()
         if (x <= 0 || y <= 0 || x >= size.width || y >= size.height) throw new Error('目标超出卡片')
-        const result = await transition(win, before, active, name, i, ui, delay)
-        if (result) {
-          notices.push(result.notice)
-          times.push(result.returned)
-        }
+        const result = await transition(win, before, active, name + '-buffer', i, stream)
+        if (!result) throw new Error('未确认新画面 · 已停止，不重试')
+        notices.push(result.notice)
+        times.push(result.returned)
       }
       this.message = '新图 ' + times.length + '/6 · 中位数 ms\n有效通知 ' + median(notices) + ' · 点击到截图 ' + median(times)
     } catch (err) {
       this.message = '中止 · ' + (err as Error).message
-    } finally { this.running = false }
+    } finally {
+      stream.stop()
+      watched?.off('windowEvent', lost)
+      this.stream = undefined
+      this.running = false
+    }
   }
 
   private async measure(): Promise<void> {
@@ -229,12 +322,8 @@ export struct CapturePanel {
     Column({space: 10}) {
       Text(this.message).fontSize(14).fontColor('#143E35').id('lab-report').height(56).maxLines(3)
       Row({space: 8}) {
-        Button('通知').id('lab-events').enabled(!this.running).fontSize(13)
-          .layoutWeight(1).height(44).backgroundColor('#143E35').onClick(() => this.events(-1))
-        Button('下一帧').id('lab-next').enabled(!this.running).fontSize(13)
-          .layoutWeight(1).height(44).backgroundColor('#143E35').onClick(() => this.events(0))
-        Button('+32ms').id('lab-later').enabled(!this.running).fontSize(13)
-          .layoutWeight(1).height(44).backgroundColor('#143E35').onClick(() => this.events(32))
+        Button('画面通知').id('lab-events').enabled(!this.running).fontSize(13)
+          .layoutWeight(1).height(44).backgroundColor('#143E35').onClick(() => this.events())
         Button('静态').id('lab-start').enabled(!this.running).fontSize(13)
           .layoutWeight(1).height(44).backgroundColor('#31574C').onClick(() => this.measure())
       }.width('100%')
